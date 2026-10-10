@@ -11,7 +11,9 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AiAssistantPage } from './pages/AiAssistantPage';
 import { EmergencyRequestModal } from './components/EmergencyRequestModal';
+import { FloatingAiWidget } from './components/FloatingAiWidget';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<string>('home');
@@ -64,6 +66,8 @@ export default function App() {
         return <NotificationsPage onNavigate={handleNavigate} />;
       case 'admin':
         return <AdminDashboardPage onNavigate={handleNavigate} />;
+      case 'ai-assistant':
+        return <AiAssistantPage onNavigate={handleNavigate} />;
       default:
         return (
           <HomePage
@@ -84,6 +88,9 @@ export default function App() {
         </main>
 
         <Footer onNavigate={handleNavigate} />
+
+        {/* Global Floating AI Assistant Widget */}
+        <FloatingAiWidget currentPage={currentPage} onNavigate={handleNavigate} />
 
         {/* Global Emergency Request Modal accessible from anywhere */}
         <EmergencyRequestModal

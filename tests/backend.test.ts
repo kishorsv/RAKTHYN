@@ -315,3 +315,84 @@ describe('5. Emergency Request Lifecycle, Idempotency & Terminal Locks', () => {
     assert.strictEqual(data.error, 'TERMINAL_STATE_LOCKED');
   });
 });
+
+describe('6. RAKTHYN AI Assistant Endpoints and Validation', () => {
+  it('GET /api/v1/ai/health should report healthy AI integration status', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/ai/health`);
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+    assert.strictEqual(data.status, 'healthy');
+    assert.strictEqual(data.provider, 'google_gemini');
+    assert.ok(data.model);
+    assert.strictEqual(typeof data.configured, 'boolean');
+  });
+
+  it('POST /api/v1/ai/chat should reject missing or empty message with 400', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: '   ' }),
+    });
+    assert.strictEqual(res.status, 400);
+    const data = await res.json();
+    assert.strictEqual(data.error, 'INVALID_MESSAGE');
+  });
+
+  it('POST /api/v1/ai/chat should reject oversized message (> 2000 chars) with 400', async () => {
+    const hugeMessage = 'A'.repeat(2500);
+    const res = await fetch(`${BASE_URL}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: hugeMessage }),
+    });
+    assert.strictEqual(res.status, 400);
+    const data = await res.json();
+    assert.strictEqual(data.error, 'MESSAGE_TOO_LONG');
+  });
+
+  it('POST /api/v1/ai/chat should reject invalid history format with 400', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Hello', history: 'not-an-array' }),
+    });
+    assert.strictEqual(res.status, 400);
+    const data = await res.json();
+    assert.strictEqual(data.error, 'INVALID_HISTORY');
+  });
+
+  it('POST /api/v1/ai/chat should process valid anonymous question and return reply', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'What is the universal red blood cell donor blood group?',
+      }),
+    });
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+    assert.strictEqual(data.success, true);
+    assert.ok(typeof data.reply === 'string' && data.reply.length > 0);
+    assert.ok(data.conversationId);
+    assert.strictEqual(data.userId, null);
+  });
+
+  it('POST /api/v1/ai/chat should bind user identity when valid token is supplied', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${validUserToken}`,
+      },
+      body: JSON.stringify({
+        message: 'How often can I donate blood?',
+      }),
+    });
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+    assert.strictEqual(data.success, true);
+    assert.ok(typeof data.reply === 'string' && data.reply.length > 0);
+    assert.strictEqual(data.userId, 'user_test_123');
+  });
+});
+

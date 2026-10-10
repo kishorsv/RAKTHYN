@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import { initializeApp as initAdminApp, getApps as getAdminApps } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
+import { generateAiReply, isGeminiConfigured, getActiveModelName, ChatMessage } from './server/geminiService';
 
 dotenv.config();
 
@@ -543,6 +544,130 @@ app.get('/api/v1/admin/overview', async (req: Request, res: Response) => {
     });
   }
 });
+
+// In-memory rate limiting map for AI queries (30 requests/minute per IP)
+const aiRateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const AI_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const MAX_AI_REQUESTS_PER_WINDOW = 30;
+
+function aiRateLimiter(req: Request, res: Response, next: NextFunction) {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const clientData = aiRateLimitMap.get(ip);
+
+  if (!clientData || now > clientData.resetTime) {
+    aiRateLimitMap.set(ip, { count: 1, resetTime: now + AI_RATE_LIMIT_WINDOW_MS });
+    return next();
+  }
+
+  if (clientData.count >= MAX_AI_REQUESTS_PER_WINDOW) {
+    return res.status(429).json({
+      error: 'RATE_LIMIT_EXCEEDED',
+      message: 'AI Assistant rate limit reached. Please wait a minute before sending another question.',
+      retryAfterSeconds: Math.ceil((clientData.resetTime - now) / 1000),
+    });
+  }
+
+  clientData.count += 1;
+  next();
+}
+
+// 8. AI Health Endpoint
+const handleAiHealth = (_req: Request, res: Response) => {
+  res.json({
+    status: 'healthy',
+    provider: 'google_gemini',
+    model: getActiveModelName(),
+    configured: isGeminiConfigured(),
+    timestamp: new Date().toISOString(),
+  });
+};
+
+app.get('/api/ai/health', handleAiHealth);
+app.get('/api/v1/ai/health', handleAiHealth);
+
+// 9. AI Chat Endpoint (Accessible to anonymous and authenticated users)
+const handleAiChat = async (req: Request, res: Response) => {
+  try {
+    const { message, history, conversationId } = req.body;
+
+    // 1. Input validation
+    if (!message || typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({
+        error: 'INVALID_MESSAGE',
+        message: 'A non-empty message string is required.',
+      });
+    }
+
+    const trimmedMessage = message.trim();
+    if (trimmedMessage.length > 2000) {
+      return res.status(400).json({
+        error: 'MESSAGE_TOO_LONG',
+        message: 'Message exceeds maximum allowable length of 2,000 characters.',
+      });
+    }
+
+    // Validate history if present
+    let validHistory: ChatMessage[] = [];
+    if (history) {
+      if (!Array.isArray(history)) {
+        return res.status(400).json({
+          error: 'INVALID_HISTORY',
+          message: 'History must be an array of messages.',
+        });
+      }
+      if (history.length > 20) {
+        return res.status(400).json({
+          error: 'HISTORY_TOO_LONG',
+          message: 'History cannot exceed 20 messages.',
+        });
+      }
+      validHistory = history
+        .filter((h: any) => h && typeof h.content === 'string' && (h.role === 'user' || h.role === 'model'))
+        .map((h: any) => ({
+          role: h.role,
+          content: h.content.slice(0, 1000),
+        }));
+    }
+
+    // 2. Optional authentication introspection
+    let userName: string | undefined;
+    let userId: string | undefined;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      try {
+        const decoded = await verifyUserToken(req.headers.authorization);
+        userName = decoded.name || decoded.email?.split('@')[0];
+        userId = decoded.uid;
+      } catch {
+        // Tolerant fallback: Treat as anonymous without failing general question
+      }
+    }
+
+    // 3. Generate response using Gemini service
+    const reply = await generateAiReply({
+      message: trimmedMessage,
+      history: validHistory,
+      userName,
+    });
+
+    res.json({
+      success: true,
+      reply,
+      conversationId: conversationId || `conv_${Date.now()}`,
+      userId: userId || null,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error('Error in AI Chat handler:', err);
+    res.status(500).json({
+      error: 'AI_PROCESSING_ERROR',
+      message: 'Failed to process AI chat query. Please try again.',
+    });
+  }
+};
+
+app.post('/api/ai/chat', aiRateLimiter, handleAiChat);
+app.post('/api/v1/ai/chat', aiRateLimiter, handleAiChat);
 
 // Vite Middleware integration in dev / static serve in production
 async function startServer() {

@@ -76,6 +76,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate('ai-assistant')} className="hover:text-white text-red-400 font-semibold transition-colors flex items-center gap-1">
+                  <span>RAKTHYN AI Assistant</span>
+                  <span className="text-[10px] bg-red-900/60 border border-red-700 px-1 py-0.2 rounded text-red-200">NEW</span>
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate('register-donor')} className="hover:text-white transition-colors">
                   Register as a Donor
                 </button>
