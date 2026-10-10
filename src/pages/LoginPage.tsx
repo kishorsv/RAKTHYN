@@ -3,6 +3,7 @@ import { Droplet, Mail, Lock, AlertCircle, ArrowRight, ShieldCheck, CheckCircle2
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
+import { RakthynLogo } from '../components/RakthynLogo';
 
 interface LoginPageProps {
   onNavigate: (page: string) => void;
@@ -82,11 +83,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16 space-y-6">
-      <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center text-white mx-auto shadow-md shadow-rose-200">
-          <Droplet className="w-7 h-7 fill-white" />
-        </div>
-        <h1 className="text-2xl font-black text-gray-900">Sign In to RaktKhoj</h1>
+      <div className="text-center space-y-3 flex flex-col items-center">
+        <RakthynLogo size="lg" className="justify-center" />
+        <h1 className="text-2xl font-black text-gray-900">Sign In to RAKTHYN</h1>
         <p className="text-xs text-gray-500">
           Access your donor dashboard, contact approvals, and emergency alerts.
         </p>

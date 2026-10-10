@@ -1,6 +1,7 @@
 import React from 'react';
 import { Droplet, Heart, Phone, ShieldCheck, MapPin, CheckCircle2 } from 'lucide-react';
 import { ALL_BLOOD_GROUPS } from '../types';
+import { RakthynLogo } from './RakthynLogo';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -45,14 +46,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Info */}
           <div className="space-y-4 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white">
-                <Droplet className="w-5 h-5 fill-white" />
-              </div>
-              <span className="text-xl font-black text-white">Rakt<span className="text-red-500">Khoj</span></span>
-            </div>
-            <p className="text-sm text-gray-400 leading-relaxed">
-              A 100% voluntary, non-commercial blood donor platform inspired by RaktKhoj.org to connect altruistic donors with patients in emergency need.
+            <RakthynLogo size="md" inverted={true} />
+            <p className="text-sm text-gray-400 leading-relaxed mt-2">
+              A modern healthcare-tech voluntary blood donation network connecting patients with altruistic donors in real time. Innovation That Connects Lives.
             </p>
             <div className="flex items-center gap-2 text-xs text-emerald-400 font-semibold bg-emerald-950/60 border border-emerald-800/60 p-2.5 rounded-lg">
               <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -132,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div className="border-t border-gray-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
-          <p>© {new Date().getFullYear()} RaktKhoj Voluntary Blood Donor Network. Built for public good.</p>
+          <p>© {new Date().getFullYear()} RAKTHYN Voluntary Blood Network. Innovation That Connects Lives.</p>
           <div className="flex items-center gap-4">
             <span>Non-Commercial Health Utility</span>
             <span>•</span>

@@ -1,6 +1,6 @@
-# RaktKhoj - Voluntary Blood Donor Network 🩸
+# RAKTHYN - Innovation That Connects Lives 🩸
 
-A production-grade, altruistic healthcare platform inspired by RaktKhoj.org to connect blood donors with critical patients in emergency need across India. Built with React 19, TypeScript, Tailwind CSS, Node.js, Express, Firebase Authentication, Cloud Firestore, and Google Maps Platform.
+A production-grade, modern healthcare-tech voluntary blood donation network connecting patients with altruistic donors in real time. Built with React 19, TypeScript, Tailwind CSS, Node.js, Express, Firebase Authentication, Cloud Firestore, and Google Maps Platform. Tagline: **"Innovation That Connects Lives."**
 
 ---
 
@@ -31,9 +31,9 @@ A production-grade, altruistic healthcare platform inspired by RaktKhoj.org to c
 ## 🏗️ Architecture
 
 ```
-raktkhoj-platform/
+rakthyn-platform/
 ├── src/
-│   ├── components/       # UI Components (Navbar, Footer, BloodGroupBadge, Modals)
+│   ├── components/       # UI Components (Navbar, Footer, RakthynLogo, BloodGroupBadge, Modals)
 │   ├── contexts/         # AuthContext (Firebase Auth & Session State)
 │   ├── lib/              # Firebase Client SDK & Firestore Error Handlers
 │   ├── pages/            # Responsive Pages (Home, Find Donors, Register, Emergency, Dashboard, Admin)

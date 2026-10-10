@@ -208,7 +208,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>Platform Governance Console</span>
           </div>
-          <h1 className="text-3xl font-black">RaktKhoj Administration</h1>
+          <h1 className="text-3xl font-black">RAKTHYN Administration</h1>
           <p className="text-xs sm:text-sm text-purple-200">
             Donor Verifications • Moderation • Real-time Audit Logs • Infrastructure Diagnostics
           </p>

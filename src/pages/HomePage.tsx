@@ -122,9 +122,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="relative overflow-hidden bg-gradient-to-b from-rose-50 via-white to-white pt-10 pb-16 border-b border-rose-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 bg-red-100/80 text-red-700 text-xs font-bold px-3.5 py-1.5 rounded-full border border-red-200 shadow-2xs">
+            <div className="inline-flex items-center gap-2 bg-zinc-950 text-white text-xs font-bold px-4 py-1.5 rounded-full border border-zinc-800 shadow-md">
               <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
-              <span>India's Voluntary Blood Donor Network</span>
+              <span className="text-zinc-200">RAKTHYN</span>
+              <span className="text-zinc-400">•</span>
+              <span className="text-red-400 font-semibold">Innovation That Connects Lives.</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight leading-tight">
@@ -136,7 +138,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </h1>
 
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-              RaktKhoj connects patients with genuine voluntary donors without middlemen. Verified phone privacy, instant notifications, and all 8 blood groups supported across India.
+              RAKTHYN connects patients with genuine voluntary donors without middlemen. Verified phone privacy, instant notifications, and all 8 blood groups supported across India.
             </p>
 
             {/* Quick Search Card */}
@@ -484,7 +486,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             Safe & Direct Protocol
           </span>
           <h2 className="text-3xl font-black text-gray-900 mt-1">
-            How RaktKhoj Works
+            How RAKTHYN Works
           </h2>
           <p className="text-sm text-gray-500 mt-2">
             A secure 4-step framework protecting voluntary donor privacy while saving lives.

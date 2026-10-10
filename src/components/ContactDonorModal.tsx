@@ -232,7 +232,7 @@ export const ContactDonorModal: React.FC<ContactDonorModalProps> = ({
 
               {/* Privacy Notice */}
               <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-[11px] text-gray-500">
-                <span className="font-semibold text-gray-700">Privacy Safeguard:</span> RaktKhoj ensures that voluntary donors are not harassed by automated calls. The donor will review your message and grant explicit consent to share their phone number.
+                <span className="font-semibold text-gray-700">Privacy Safeguard:</span> RAKTHYN ensures that voluntary donors are not harassed by automated calls. The donor will review your message and grant explicit consent to share their phone number.
               </div>
 
               {/* Action Buttons */}

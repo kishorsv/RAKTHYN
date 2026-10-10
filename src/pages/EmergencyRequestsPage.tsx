@@ -85,7 +85,7 @@ export const EmergencyRequestsPage: React.FC<EmergencyRequestsPageProps> = ({ on
   };
 
   const handleShare = (req: EmergencyRequest) => {
-    const text = `🚨 *URGENT BLOOD NEED - RaktKhoj* 🚨\nBlood Group: *${req.bloodGroup}* (${req.unitsRequired} Units)\nPatient: ${req.patientName}\nHospital: ${req.hospitalName}, ${req.city}\nUrgency: ${req.urgencyLevel || 'Critical'}\nAttendant Contact: ${req.requesterName} - ${req.requesterPhone}\nPlease share to save a life!`;
+    const text = `🚨 *URGENT BLOOD NEED - RAKTHYN* 🚨\nBlood Group: *${req.bloodGroup}* (${req.unitsRequired} Units)\nPatient: ${req.patientName}\nHospital: ${req.hospitalName}, ${req.city}\nUrgency: ${req.urgencyLevel || 'Critical'}\nAttendant Contact: ${req.requesterName} - ${req.requesterPhone}\nPlease share to save a life!\nhttps://rakthyn.org`;
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);

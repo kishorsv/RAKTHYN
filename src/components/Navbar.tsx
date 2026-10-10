@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { RakthynLogo } from './RakthynLogo';
 
 interface NavbarProps {
   currentPage: string;
@@ -61,24 +62,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo */}
           <div
-            className="flex items-center gap-2.5 cursor-pointer group select-none"
+            className="cursor-pointer group select-none"
             onClick={() => handleNav('home')}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center text-white shadow-md shadow-rose-200 group-hover:scale-105 transition-transform">
-              <Droplet className="w-6 h-6 fill-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="text-xl font-black tracking-tight text-gray-900">Rakt</span>
-                <span className="text-xl font-black tracking-tight text-red-600">Khoj</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700 px-1.5 py-0.5 rounded ml-1">
-                  Org
-                </span>
-              </div>
-              <p className="text-[10px] font-medium text-gray-500 tracking-wide">
-                India's Voluntary Blood Donor Network
-              </p>
-            </div>
+            <RakthynLogo size="md" />
           </div>
 
           {/* Desktop Navigation Links */}
