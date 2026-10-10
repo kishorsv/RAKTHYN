@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Sparkles,
   Heart,
   Droplet,
   Search,
@@ -11,6 +10,7 @@ import {
   Info,
 } from 'lucide-react';
 import { AiChatPanel } from '../components/AiChatPanel';
+import { RakthynAIIcon } from '../components/RakthynAIIcon';
 
 interface AiAssistantPageProps {
   onNavigate: (page: string) => void;
@@ -24,17 +24,23 @@ export const AiAssistantPage: React.FC<AiAssistantPageProps> = ({ onNavigate }) 
         {/* Subtle Ambient Red Glow */}
         <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-red-600/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="space-y-2 z-10">
+        <div className="space-y-3 z-10 flex-1">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-zinc-900 border border-zinc-800 px-3 py-1 rounded-full text-red-400">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Google Gemini 2.5/3.8 Intelligence</span>
+            <RakthynAIIcon size={14} />
+            <span>Google Gemini 3.8 Intelligence</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            RAKTHYN <span className="text-red-500">AI Assistant</span>
-          </h1>
+          <div className="flex items-center gap-3.5">
+            <RakthynAIIcon size={44} className="filter drop-shadow-md" />
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                RAKTHYN <span className="text-red-500">AI Assistant</span>
+              </h1>
+              <p className="text-xs text-zinc-400">Innovation That Connects Lives</p>
+            </div>
+          </div>
 
-          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+          <p className="text-xs sm:text-sm text-zinc-300 max-w-xl">
             Real-time conversational guidance on blood compatibility, donor eligibility, transfusion science, and navigating RAKTHYN's verified altruistic network.
           </p>
         </div>

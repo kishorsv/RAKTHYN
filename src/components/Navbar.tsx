@@ -16,6 +16,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { RakthynLogo } from './RakthynLogo';
+import { RakthynAIIcon } from './RakthynAIIcon';
+
+const NavAIIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <RakthynAIIcon size={18} className={className} />
+);
 
 interface NavbarProps {
   currentPage: string;
@@ -37,7 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
     { id: 'home', label: 'Home', icon: Heart },
     { id: 'find-donors', label: 'Find Donors', icon: Search },
     { id: 'emergency', label: 'Emergency Requests', icon: AlertTriangle, badge: true },
-    { id: 'ai-assistant', label: 'AI Assistant', icon: Sparkles },
+    { id: 'ai-assistant', label: 'AI Assistant', icon: NavAIIcon },
     { id: 'register-donor', label: 'Register as Donor', icon: UserPlus },
   ];
 

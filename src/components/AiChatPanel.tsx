@@ -4,7 +4,6 @@ import {
   RotateCcw,
   Copy,
   Check,
-  Sparkles,
   AlertTriangle,
   Heart,
   Droplet,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { auth } from '../lib/firebase';
+import { RakthynAIIcon } from './RakthynAIIcon';
 
 export interface ChatMessageItem {
   id: string;
@@ -225,7 +225,7 @@ I can help you understand blood compatibility, donor eligibility, and how to use
     <div className={`flex flex-col h-full bg-white ${isFullScreen ? 'rounded-2xl border border-zinc-200 shadow-sm' : ''}`}>
       {/* Messages Scroll Area */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs sm:text-sm">
-        {/* Safety Disclaimer Banner */}
+        {/* Medical Safety Notice Banner */}
         <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 flex items-start gap-2.5 text-amber-900 text-xs">
           <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div className="leading-tight space-y-0.5">
@@ -235,6 +235,17 @@ I can help you understand blood compatibility, donor eligibility, and how to use
             </p>
           </div>
         </div>
+
+        {/* Welcome State Icon when thread is clean */}
+        {messages.length === 1 && (
+          <div className="flex flex-col items-center justify-center text-center p-4 my-2 bg-gradient-to-b from-zinc-50 to-white rounded-2xl border border-zinc-100 animate-in fade-in">
+            <RakthynAIIcon size={44} className="filter drop-shadow-sm mb-2" />
+            <h4 className="text-sm font-black text-zinc-900 tracking-tight">RAKTHYN AI Assistant</h4>
+            <p className="text-[11px] text-zinc-500 max-w-xs mt-0.5">
+              Evidence-based clinical blood donation guidance and voluntary network search
+            </p>
+          </div>
+        )}
 
         {/* Message Thread */}
         {messages.map((msg) => {
@@ -248,8 +259,8 @@ I can help you understand blood compatibility, donor eligibility, and how to use
                 {isUser ? (
                   <span>{user ? user.displayName || 'You' : 'You (Visitor)'}</span>
                 ) : (
-                  <span className="flex items-center gap-1 text-red-600 font-bold">
-                    <Sparkles className="w-3 h-3" />
+                  <span className="flex items-center gap-1.5 text-zinc-900 font-bold">
+                    <RakthynAIIcon size={15} className="filter drop-shadow-2xs" />
                     <span>RAKTHYN AI</span>
                   </span>
                 )}
@@ -298,8 +309,8 @@ I can help you understand blood compatibility, donor eligibility, and how to use
         {/* Loading Indicator */}
         {loading && (
           <div className="flex items-start gap-2 animate-in fade-in">
-            <div className="w-7 h-7 rounded-lg bg-zinc-950 text-white flex items-center justify-center shrink-0">
-              <Sparkles className="w-3.5 h-3.5 text-red-400 animate-spin" />
+            <div className="w-7 h-7 rounded-lg bg-zinc-950 text-white flex items-center justify-center shrink-0 border border-zinc-800 shadow-2xs">
+              <RakthynAIIcon size={16} animated={true} />
             </div>
             <div className="bg-zinc-100 border border-zinc-200 rounded-2xl rounded-tl-xs px-4 py-3 text-xs text-zinc-600 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-bounce" />

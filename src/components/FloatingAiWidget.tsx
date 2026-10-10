@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Sparkles, X, Maximize2, MessageSquare, ChevronDown } from 'lucide-react';
+import { Maximize2, MessageSquare, ChevronDown } from 'lucide-react';
 import { AiChatPanel } from './AiChatPanel';
+import { RakthynAIIcon } from './RakthynAIIcon';
 
 interface FloatingAiWidgetProps {
   currentPage: string;
@@ -31,9 +32,7 @@ export const FloatingAiWidget: React.FC<FloatingAiWidgetProps> = ({
           <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-red-600 to-rose-700 opacity-60 blur-xs group-hover:opacity-100 transition duration-300" />
 
           <div className="relative flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-red-600 flex items-center justify-center text-white shadow-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-            </div>
+            <RakthynAIIcon size={28} className="filter drop-shadow-xs" />
             <div className="flex flex-col text-left">
               <span className="text-xs font-black tracking-tight text-white leading-none">
                 RAKTHYN <span className="text-red-500">AI</span>
@@ -50,9 +49,7 @@ export const FloatingAiWidget: React.FC<FloatingAiWidgetProps> = ({
           {/* Header */}
           <div className="bg-zinc-950 text-white p-4 border-b border-zinc-800 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-red-600 flex items-center justify-center text-white shadow-xs">
-                <Sparkles className="w-4 h-4" />
-              </div>
+              <RakthynAIIcon size={30} className="filter drop-shadow-sm" />
               <div>
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-black text-white tracking-tight">RAKTHYN AI</h3>
