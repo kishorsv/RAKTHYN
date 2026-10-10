@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Deny All Fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Security Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'kishukishorsv123@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // Helper Validators
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 120 &&
+        data.role in ['user', 'donor', 'admin'] &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500));
+    }
+
+    function isValidDonor(data) {
+      return data.keys().hasAll(['id', 'userId', 'fullName', 'bloodGroup', 'city', 'state', 'phone', 'isAvailable']) &&
+        data.keys().hasOnly(['id', 'userId', 'fullName', 'bloodGroup', 'age', 'gender', 'phone', 'email', 'city', 'state', 'pincode', 'latitude', 'longitude', 'isAvailable', 'lastDonationDate', 'donationCount', 'isVerified', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] &&
+        data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.state is string && data.state.size() >= 2 && data.state.size() <= 80 &&
+        data.isAvailable is bool &&
+        (!('isVerified' in data) || data.isVerified is bool) &&
+        (!('donationCount' in data) || data.donationCount is int);
+    }
+
+    function isValidEmergencyRequest(data) {
+      return data.keys().hasAll(['id', 'requesterId', 'requesterName', 'requesterPhone', 'patientName', 'bloodGroup', 'unitsRequired', 'hospitalName', 'city', 'status']) &&
+        data.keys().hasOnly(['id', 'requesterId', 'requesterName', 'requesterPhone', 'patientName', 'bloodGroup', 'unitsRequired', 'hospitalName', 'hospitalAddress', 'city', 'state', 'urgencyLevel', 'reason', 'status', 'fulfilledAt', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.requesterId is string && data.requesterId.size() <= 128 &&
+        data.requesterName is string && data.requesterName.size() >= 2 && data.requesterName.size() <= 100 &&
+        data.requesterPhone is string && data.requesterPhone.size() >= 10 && data.requesterPhone.size() <= 15 &&
+        data.patientName is string && data.patientName.size() >= 2 && data.patientName.size() <= 100 &&
+        data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] &&
+        data.unitsRequired is int && data.unitsRequired > 0 && data.unitsRequired <= 20 &&
+        data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 120 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.status in ['active', 'in_progress', 'fulfilled', 'cancelled'];
+    }
+
+    function isValidContactRequest(data) {
+      return data.keys().hasAll(['id', 'requesterId', 'donorId', 'donorUserId', 'status']) &&
+        data.keys().hasOnly(['id', 'requesterId', 'requesterName', 'requesterPhone', 'donorId', 'donorUserId', 'reason', 'status', 'responseNote', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.requesterId is string && data.requesterId.size() <= 128 &&
+        data.donorId is string && data.donorId.size() <= 128 &&
+        data.donorUserId is string && data.donorUserId.size() <= 128 &&
+        data.status in ['pending', 'accepted', 'declined'];
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'message', 'type', 'isRead']) &&
+        data.keys().hasOnly(['id', 'userId', 'title', 'message', 'type', 'link', 'isRead', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() <= 150 &&
+        data.message is string && data.message.size() <= 500 &&
+        data.type in ['emergency', 'contact_request', 'system', 'verification'] &&
+        data.isRead is bool;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorId', 'action', 'timestamp']) &&
+        data.keys().hasOnly(['id', 'actorId', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'timestamp']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.actorId is string && data.actorId.size() <= 128 &&
+        data.action is string && data.action.size() <= 80;
+    }
+
+    // Collection Rules
+
+    // 1. Users
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidUser(incoming()) && (incoming().role != 'admin' || isAdmin());
+      allow update: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) && (
+        isAdmin() ||
+        (request.auth.uid == userId && incoming().uid == existing().uid && incoming().role == existing().role)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 2. Donors
+    match /donors/{donorId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(donorId) && request.auth.uid == donorId && incoming().userId == request.auth.uid && isValidDonor(incoming()) && (!('isVerified' in incoming()) || incoming().isVerified == false);
+      allow update: if isSignedIn() && isValidId(donorId) && isValidDonor(incoming()) && (
+        isAdmin() ||
+        (
+          request.auth.uid == donorId &&
+          incoming().userId == existing().userId &&
+          (!('isVerified' in incoming()) || incoming().isVerified == existing().isVerified) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'bloodGroup', 'age', 'gender', 'phone', 'email', 'city', 'state', 'pincode', 'latitude', 'longitude', 'isAvailable', 'lastDonationDate', 'donationCount', 'updatedAt'])
+        )
+      );
+      allow delete: if isSignedIn() && isValidId(donorId) && (request.auth.uid == donorId || isAdmin());
+    }
+
+    // 3. Emergency Requests
+    match /emergency_requests/{requestId} {
+      allow read: if true; // Publicly viewable for rapid emergency lifesaving responses
+      allow create: if isSignedIn() && isValidId(requestId) && incoming().requesterId == request.auth.uid && isValidEmergencyRequest(incoming());
+      allow update: if isSignedIn() && isValidId(requestId) && isValidEmergencyRequest(incoming()) && (
+        isAdmin() ||
+        (
+          resource.data.requesterId == request.auth.uid &&
+          existing().status != 'fulfilled' &&
+          existing().status != 'cancelled' &&
+          incoming().requesterId == existing().requesterId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['patientName', 'bloodGroup', 'unitsRequired', 'hospitalName', 'hospitalAddress', 'city', 'state', 'urgencyLevel', 'reason', 'status', 'fulfilledAt', 'updatedAt'])
+        )
+      );
+      allow delete: if isSignedIn() && isValidId(requestId) && (resource.data.requesterId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Contact Requests
+    match /contact_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (
+        resource.data.requesterId == request.auth.uid ||
+        resource.data.donorUserId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.requesterId == request.auth.uid ||
+        resource.data.donorUserId == request.auth.uid
+      );
+      allow create: if isSignedIn() && isValidId(requestId) && incoming().requesterId == request.auth.uid && isValidContactRequest(incoming());
+      allow update: if isSignedIn() && isValidId(requestId) && isValidContactRequest(incoming()) && (
+        isAdmin() ||
+        (
+          resource.data.donorUserId == request.auth.uid &&
+          incoming().requesterId == existing().requesterId &&
+          incoming().donorUserId == existing().donorUserId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'responseNote', 'updatedAt'])
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 5. Notifications
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming());
+      allow update: if isSignedIn() && isValidId(notificationId) && (resource.data.userId == request.auth.uid || isAdmin()) && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isSignedIn() && isValidId(notificationId) && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 6. Audit Logs
+    match /audit_logs/{logId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(logId) && incoming().actorId == request.auth.uid && isValidAuditLog(incoming());
+      allow update, delete: if false; // Append-only audit trail
+    }
+
+    // 7. Admins
+    match /admins/{adminId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

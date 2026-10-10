@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User account and profile record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique identifier of the user" },
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "photoURL": { "type": "string", "description": "User profile avatar URL" },
+        "role": { "type": "string", "enum": ["user", "donor", "admin"], "description": "User platform role" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Donor": {
+      "title": "Donor",
+      "description": "Registered blood donor profile and availability status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique donor ID matching userId" },
+        "userId": { "type": "string", "description": "Associated Firebase auth user UID" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100, "description": "Donor full name" },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], "description": "ABO and Rh blood group" },
+        "age": { "type": "integer", "description": "Donor age in years (18-65)" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"], "description": "Gender" },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 15, "description": "Protected contact phone number" },
+        "email": { "type": "string", "description": "Donor contact email" },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80, "description": "City of residence" },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80, "description": "State or Union Territory" },
+        "pincode": { "type": "string", "minLength": 4, "maxLength": 10, "description": "Postal pincode" },
+        "latitude": { "type": "number", "description": "Approximate latitude for distance search" },
+        "longitude": { "type": "number", "description": "Approximate longitude for distance search" },
+        "isAvailable": { "type": "boolean", "description": "Whether donor is currently available to donate" },
+        "lastDonationDate": { "type": "string", "description": "Date of last donation or empty if first time" },
+        "donationCount": { "type": "integer", "description": "Number of times donated" },
+        "isVerified": { "type": "boolean", "description": "Admin verification status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Registration timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp" }
+      },
+      "required": ["id", "userId", "fullName", "bloodGroup", "city", "state", "phone", "isAvailable"]
+    },
+    "EmergencyRequest": {
+      "title": "EmergencyRequest",
+      "description": "Urgent blood requirement posted by hospital or family member",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique emergency request identifier" },
+        "requesterId": { "type": "string", "description": "UID of the user posting the request" },
+        "requesterName": { "type": "string", "minLength": 2, "maxLength": 100, "description": "Name of contact person" },
+        "requesterPhone": { "type": "string", "minLength": 10, "maxLength": 15, "description": "Contact phone for emergency" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 100, "description": "Patient full name" },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], "description": "Required blood group" },
+        "unitsRequired": { "type": "integer", "description": "Number of blood units required" },
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 120, "description": "Hospital name" },
+        "hospitalAddress": { "type": "string", "maxLength": 200, "description": "Hospital address details" },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80, "description": "City of hospital" },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80, "description": "State" },
+        "urgencyLevel": { "type": "string", "enum": ["Critical", "Urgent", "Standard"], "description": "Urgency level" },
+        "reason": { "type": "string", "maxLength": 500, "description": "Clinical diagnosis or surgical reason" },
+        "status": { "type": "string", "enum": ["active", "in_progress", "fulfilled", "cancelled"], "description": "Request state" },
+        "fulfilledAt": { "type": "string", "format": "date-time", "description": "Timestamp when fulfilled" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp" }
+      },
+      "required": ["id", "requesterId", "requesterName", "requesterPhone", "patientName", "bloodGroup", "unitsRequired", "hospitalName", "city", "status"]
+    },
+    "ContactRequest": {
+      "title": "ContactRequest",
+      "description": "Consent-based request from a patient/family to contact a donor",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique contact request ID" },
+        "requesterId": { "type": "string", "description": "UID of person requesting contact" },
+        "requesterName": { "type": "string", "maxLength": 100, "description": "Requester name" },
+        "requesterPhone": { "type": "string", "maxLength": 15, "description": "Requester phone number" },
+        "donorId": { "type": "string", "description": "Donor document ID" },
+        "donorUserId": { "type": "string", "description": "UID of donor" },
+        "reason": { "type": "string", "maxLength": 500, "description": "Reason for contacting donor" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"], "description": "Consent status" },
+        "responseNote": { "type": "string", "maxLength": 300, "description": "Donor reply note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Request timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Response timestamp" }
+      },
+      "required": ["id", "requesterId", "donorId", "donorUserId", "status"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notifications for alerts, updates, and request statuses",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique notification ID" },
+        "userId": { "type": "string", "description": "Recipient user UID" },
+        "title": { "type": "string", "maxLength": 150, "description": "Notification title" },
+        "message": { "type": "string", "maxLength": 500, "description": "Notification body" },
+        "type": { "type": "string", "enum": ["emergency", "contact_request", "system", "verification"], "description": "Category" },
+        "link": { "type": "string", "maxLength": 200, "description": "Internal navigation link" },
+        "isRead": { "type": "boolean", "description": "Read status flag" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "isRead"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security audit logging for administrative and sensitive events",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique audit log ID" },
+        "actorId": { "type": "string", "description": "UID of user performing action" },
+        "actorEmail": { "type": "string", "description": "Email of user performing action" },
+        "action": { "type": "string", "maxLength": 80, "description": "Action performed" },
+        "targetType": { "type": "string", "maxLength": 50, "description": "Target entity type" },
+        "targetId": { "type": "string", "maxLength": 128, "description": "Target entity ID" },
+        "details": { "type": "string", "maxLength": 500, "description": "Details description" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Event timestamp" }
+      },
+      "required": ["id", "actorId", "action", "timestamp"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Designated administrator identity document",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Admin UID" },
+        "email": { "type": "string", "description": "Admin email address" },
+        "addedAt": { "type": "string", "format": "date-time", "description": "Timestamp added" }
+      },
+      "required": ["id", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles with role and account info"
+    },
+    "/donors/{donorId}": {
+      "schema": "Donor",
+      "description": "Registered donor profiles and donation availability"
+    },
+    "/emergency_requests/{requestId}": {
+      "schema": "EmergencyRequest",
+      "description": "Active and fulfilled emergency blood requests"
+    },
+    "/contact_requests/{requestId}": {
+      "schema": "ContactRequest",
+      "description": "Consent-based direct contact requests to donors"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User specific real-time notifications"
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Platform audit log records"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Master list of administrators"
+    }
+  }
+}
