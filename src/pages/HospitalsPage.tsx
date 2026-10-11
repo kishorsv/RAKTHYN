@@ -23,14 +23,16 @@ import {
   AlertTriangle,
   Compass,
   Crosshair,
+  Calendar,
 } from 'lucide-react';
-import { Hospital, HospitalCategory, HospitalFacility, HospitalSpecialty, HospitalReview } from '../types';
+import { Hospital, HospitalCategory, HospitalFacility, HospitalSpecialty, HospitalReview, HospitalAppointment } from '../types';
 import { INITIAL_HOSPITALS_DATABASE } from '../data/indiaHospitalsData';
 import { INDIAN_STATES_AND_UTS } from '../data/indiaGeographicData';
 import { collection, getDocs, query, where, doc, setDoc } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
 import { MapView } from '../components/MapView';
 import { useLanguage } from '../contexts/LanguageContext';
+import { saveCachedHospitals, getCachedHospitals } from '../lib/offlineCache';
 
 interface HospitalsPageProps {
   onNavigate: (page: string, params?: any) => void;
@@ -146,11 +148,84 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
     }
   };
 
-  // Fetch from Firestore if available, otherwise use initial master database
+  // Appointment modal state
+  const [appointmentHospital, setAppointmentHospital] = useState<Hospital | null>(null);
+  const [appointmentType, setAppointmentType] = useState<'Blood Donation Consultation' | 'Blood Component Pickup' | 'Health Checkup' | 'Plasma Donation' | 'General Consultation'>('Blood Donation Consultation');
+  const [appointmentDate, setAppointmentDate] = useState<string>(new Date(Date.now() + 86400000).toISOString().split('T')[0]);
+  const [appointmentTimeSlot, setAppointmentTimeSlot] = useState<string>('09:00 AM - 10:00 AM');
+  const [patientName, setPatientName] = useState<string>('');
+  const [patientPhone, setPatientPhone] = useState<string>('');
+  const [patientEmail, setPatientEmail] = useState<string>('');
+  const [appointmentNotes, setAppointmentNotes] = useState<string>('');
+  const [submittingAppointment, setSubmittingAppointment] = useState(false);
+  const [appointmentError, setAppointmentError] = useState<string | null>(null);
+  const [appointmentSuccess, setAppointmentSuccess] = useState<string | null>(null);
+
+  const handleAppointmentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth.currentUser) {
+      setAppointmentError('Please sign in to schedule an appointment.');
+      return;
+    }
+    if (!appointmentHospital) return;
+    if (!patientName.trim() || !patientPhone.trim()) {
+      setAppointmentError('Please provide your name and phone number.');
+      return;
+    }
+
+    setSubmittingAppointment(true);
+    setAppointmentError(null);
+    setAppointmentSuccess(null);
+
+    try {
+      const appointmentId = doc(collection(db, 'hospital_appointments')).id;
+      const newAppointment: HospitalAppointment = {
+        id: appointmentId,
+        hospitalId: appointmentHospital.id,
+        hospitalName: appointmentHospital.name,
+        userId: auth.currentUser.uid,
+        patientName: patientName.trim(),
+        patientPhone: patientPhone.trim(),
+        patientEmail: patientEmail.trim() || auth.currentUser.email || undefined,
+        appointmentType,
+        appointmentDate,
+        timeSlot: appointmentTimeSlot,
+        status: 'Scheduled',
+        notes: appointmentNotes.trim() || undefined,
+        createdAt: new Date().toISOString(),
+      };
+
+      await setDoc(doc(db, 'hospital_appointments', appointmentId), newAppointment);
+      setAppointmentSuccess(`Appointment successfully booked with ${appointmentHospital.name} for ${appointmentDate} (${appointmentTimeSlot})!`);
+      setTimeout(() => {
+        setAppointmentHospital(null);
+        setAppointmentSuccess(null);
+        setAppointmentNotes('');
+      }, 2500);
+    } catch (err: any) {
+      console.error('Error booking appointment:', err);
+      handleFirestoreError(err, OperationType.CREATE, 'hospital_appointments');
+      setAppointmentError('Failed to book appointment. Please try again.');
+    } finally {
+      setSubmittingAppointment(false);
+    }
+  };
+
+  // Fetch from Firestore or IndexedDB offline cache, otherwise use initial master database
   useEffect(() => {
     const fetchHospitals = async () => {
       setLoading(true);
       try {
+        const cached = await getCachedHospitals('all_hospitals');
+        if (cached && cached.length > 0) {
+          setHospitals(cached);
+        }
+
+        if (!navigator.onLine) {
+          setLoading(false);
+          return;
+        }
+
         const snap = await getDocs(collection(db, 'hospitals'));
         if (!snap.empty) {
           const list: Hospital[] = [];
@@ -158,12 +233,19 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
             list.push({ id: docSnap.id, ...docSnap.data() } as Hospital);
           });
           setHospitals(list);
+          await saveCachedHospitals('all_hospitals', list);
+        } else if (!cached || cached.length === 0) {
+          setHospitals(INITIAL_HOSPITALS_DATABASE);
+          await saveCachedHospitals('all_hospitals', INITIAL_HOSPITALS_DATABASE);
+        }
+      } catch (err) {
+        console.warn('Could not fetch hospitals from Firestore, checking offline cache:', err);
+        const cached = await getCachedHospitals('all_hospitals');
+        if (cached && cached.length > 0) {
+          setHospitals(cached);
         } else {
           setHospitals(INITIAL_HOSPITALS_DATABASE);
         }
-      } catch (err) {
-        console.warn('Could not fetch hospitals from Firestore, using master database:', err);
-        setHospitals(INITIAL_HOSPITALS_DATABASE);
       } finally {
         setLoading(false);
       }
@@ -818,10 +900,20 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                 <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2">
                   <a
                     href={`tel:${hospital.emergencyPhone || hospital.phone}`}
-                    className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                    className="flex items-center justify-center gap-1.5 px-2.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
                   >
                     <Phone className="w-3.5 h-3.5" /> Call
                   </a>
+                  <button
+                    onClick={() => {
+                      setAppointmentHospital(hospital);
+                      setPatientName(auth.currentUser?.displayName || '');
+                      setPatientEmail(auth.currentUser?.email || '');
+                    }}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                  >
+                    <Calendar className="w-3.5 h-3.5" /> Book
+                  </button>
                   <a
                     href={`https://www.google.com/maps/dir/?api=1&destination=${hospital.latitude},${hospital.longitude}`}
                     target="_blank"
@@ -871,6 +963,24 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                   <MapPin className="w-4 h-4 text-red-500 shrink-0" />
                   <span>{activeHospital.address}, {activeHospital.city}, {activeHospital.district}, {activeHospital.state} - {activeHospital.pincode}</span>
                 </p>
+              </div>
+
+              {/* Schedule Appointment Banner */}
+              <div className="p-4 bg-gradient-to-r from-rose-500 to-red-600 rounded-2xl text-white flex items-center justify-between shadow-md">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider opacity-90">Direct Hospital Booking</div>
+                  <div className="text-base font-black">Schedule Consultation or Procedure</div>
+                </div>
+                <button
+                  onClick={() => {
+                    setAppointmentHospital(activeHospital);
+                    setPatientName(auth.currentUser?.displayName || '');
+                    setPatientEmail(auth.currentUser?.email || '');
+                  }}
+                  className="px-4 py-2.5 bg-white text-red-600 hover:bg-rose-50 rounded-xl text-xs font-black shadow-sm transition-colors shrink-0"
+                >
+                  Book Slot
+                </button>
               </div>
 
               {/* Quick Contacts */}
@@ -1178,6 +1288,151 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                   className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-md"
                 >
                   {reportSubmitted ? 'Submitting...' : 'Submit Report'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Appointment Booking Modal */}
+      {appointmentHospital && (
+        <div className="fixed inset-0 z-70 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div>
+                <span className="px-2 py-0.5 bg-rose-50 text-red-700 rounded text-xs font-bold">Appointment Booking</span>
+                <h3 className="text-lg font-black text-gray-900 mt-1">{appointmentHospital.name}</h3>
+              </div>
+              <button
+                onClick={() => setAppointmentHospital(null)}
+                className="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {appointmentError && (
+              <div className="p-3 bg-red-100 text-red-700 text-xs rounded-xl font-medium">{appointmentError}</div>
+            )}
+            {appointmentSuccess && (
+              <div className="p-3 bg-emerald-100 text-emerald-800 text-xs rounded-xl font-medium">{appointmentSuccess}</div>
+            )}
+
+            <form onSubmit={handleAppointmentSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Appointment Type</label>
+                <select
+                  value={appointmentType}
+                  onChange={(e) => setAppointmentType(e.target.value as any)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                >
+                  <option value="Blood Donation Consultation">Blood Donation Pledging & Screening</option>
+                  <option value="Blood Component Pickup">Blood / Component Pickup (Attendant)</option>
+                  <option value="Health Checkup">General Health Checkup & Vitals</option>
+                  <option value="Plasma Donation">Plasma Donation Consultation</option>
+                  <option value="General Consultation">General Clinical Consultation</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Preferred Date</label>
+                  <input
+                    type="date"
+                    value={appointmentDate}
+                    min={new Date().toISOString().split('T')[0]}
+                    onChange={(e) => setAppointmentDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Time Slot</label>
+                  <select
+                    value={appointmentTimeSlot}
+                    onChange={(e) => setAppointmentTimeSlot(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  >
+                    <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                    <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                    <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                    <option value="12:00 PM - 01:00 PM">12:00 PM - 01:00 PM</option>
+                    <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                    <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                    <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Patient / Donor Name</label>
+                <input
+                  type="text"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Enter full name"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={patientPhone}
+                    onChange={(e) => setPatientPhone(e.target.value)}
+                    placeholder="+91 XXXXX XXXXX"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Email (Optional)</label>
+                  <input
+                    type="email"
+                    value={patientEmail}
+                    onChange={(e) => setPatientEmail(e.target.value)}
+                    placeholder="email@example.com"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Additional Notes / Clinical Requirement</label>
+                <textarea
+                  rows={2}
+                  value={appointmentNotes}
+                  onChange={(e) => setAppointmentNotes(e.target.value)}
+                  placeholder="Mention specific blood group requirements, inquiry notes, or doctor preference..."
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  maxLength={300}
+                />
+              </div>
+
+              {!auth.currentUser && (
+                <div className="p-3 bg-amber-50 rounded-xl text-amber-800 text-xs font-semibold">
+                  ⚠️ Please sign in using the header to confirm and save your hospital appointment.
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAppointmentHospital(null)}
+                  className="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingAppointment || !auth.currentUser}
+                  className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-md transition-colors disabled:opacity-50"
+                >
+                  {submittingAppointment ? 'Booking Slot...' : 'Confirm Appointment'}
                 </button>
               </div>
             </form>

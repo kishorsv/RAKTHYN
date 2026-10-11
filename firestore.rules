@@ -112,6 +112,24 @@ service cloud.firestore {
         (!('feedback' in data) || (data.feedback is string && data.feedback.size() <= 500));
     }
 
+    function isValidHospitalAppointment(data) {
+      return data.keys().hasAll(['id', 'hospitalId', 'hospitalName', 'userId', 'patientName', 'patientPhone', 'appointmentType', 'appointmentDate', 'timeSlot', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'hospitalId', 'hospitalName', 'userId', 'patientName', 'patientPhone', 'patientEmail', 'appointmentType', 'appointmentDate', 'timeSlot', 'status', 'notes', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.hospitalId is string && data.hospitalId.size() <= 128 &&
+        data.hospitalName is string && data.hospitalName.size() <= 150 &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.patientName is string && data.patientName.size() <= 100 &&
+        data.patientPhone is string && data.patientPhone.size() <= 30 &&
+        (!('patientEmail' in data) || (data.patientEmail is string && data.patientEmail.size() <= 100)) &&
+        data.appointmentType is string && data.appointmentType.size() <= 50 &&
+        data.appointmentDate is string && data.appointmentDate.size() <= 20 &&
+        data.timeSlot is string && data.timeSlot.size() <= 50 &&
+        data.status is string && data.status.size() <= 30 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300));
+    }
+
+
     // Collection Rules
 
     // 1. Users
@@ -211,6 +229,13 @@ service cloud.firestore {
     match /hospital_reviews/{reviewId} {
       allow read: if true;
       allow create: if isSignedIn() && isValidId(reviewId) && incoming().userId == request.auth.uid && isValidHospitalReview(incoming());
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 9. Hospital Appointments
+    match /hospital_appointments/{appointmentId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(appointmentId) && incoming().userId == request.auth.uid && isValidHospitalAppointment(incoming());
       allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
   }

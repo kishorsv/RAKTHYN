@@ -143,6 +143,27 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
       },
       "required": ["id", "hospitalId", "userId", "userName", "rating", "createdAt"]
+    },
+    "HospitalAppointment": {
+      "title": "HospitalAppointment",
+      "description": "Scheduled appointment at a hospital for donation or consultation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique appointment ID" },
+        "hospitalId": { "type": "string", "description": "Hospital ID" },
+        "hospitalName": { "type": "string", "description": "Hospital name" },
+        "userId": { "type": "string", "description": "UID of booking user" },
+        "patientName": { "type": "string", "description": "Patient/Donor name" },
+        "patientPhone": { "type": "string", "description": "Phone number" },
+        "patientEmail": { "type": "string", "description": "Email address" },
+        "appointmentType": { "type": "string", "description": "Type of appointment" },
+        "appointmentDate": { "type": "string", "description": "Date YYYY-MM-DD" },
+        "timeSlot": { "type": "string", "description": "Time slot" },
+        "status": { "type": "string", "description": "Appointment status" },
+        "notes": { "type": "string", "description": "Additional notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["id", "hospitalId", "hospitalName", "userId", "patientName", "patientPhone", "appointmentType", "appointmentDate", "timeSlot", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -177,6 +198,10 @@
     "/hospital_reviews/{reviewId}": {
       "schema": "HospitalReview",
       "description": "Community hospital reviews and ratings"
+    },
+    "/hospital_appointments/{appointmentId}": {
+      "schema": "HospitalAppointment",
+      "description": "Scheduled hospital appointments"
     }
   }
 }

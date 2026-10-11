@@ -300,4 +300,21 @@ export interface HospitalReview {
   createdAt: string;
 }
 
+export interface HospitalAppointment {
+  id: string;
+  hospitalId: string;
+  hospitalName: string;
+  userId: string;
+  patientName: string;
+  patientPhone: string;
+  patientEmail?: string;
+  appointmentType: 'Blood Donation Consultation' | 'Blood Component Pickup' | 'Health Checkup' | 'Plasma Donation' | 'General Consultation';
+  appointmentDate: string;
+  timeSlot: string;
+  status: 'Scheduled' | 'Completed' | 'Cancelled';
+  notes?: string;
+  createdAt: string;
+}
+
+
 
