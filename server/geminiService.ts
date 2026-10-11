@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
-const modelName = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 let aiInstance: GoogleGenAI | null = null;
 if (apiKey) {

@@ -24,11 +24,11 @@ import {
   Compass,
   Crosshair,
 } from 'lucide-react';
-import { Hospital, HospitalCategory, HospitalFacility, HospitalSpecialty } from '../types';
+import { Hospital, HospitalCategory, HospitalFacility, HospitalSpecialty, HospitalReview } from '../types';
 import { INITIAL_HOSPITALS_DATABASE } from '../data/indiaHospitalsData';
 import { INDIAN_STATES_AND_UTS } from '../data/indiaGeographicData';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { collection, getDocs, query, where, doc, setDoc } from 'firebase/firestore';
+import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
 import { MapView } from '../components/MapView';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -73,6 +73,78 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
   const [reporterName, setReporterName] = useState('');
   const [reporterPhone, setReporterPhone] = useState('');
   const [reportSubmitted, setReportSubmitted] = useState(false);
+
+  // Reviews state
+  const [activeHospitalReviews, setActiveHospitalReviews] = useState<HospitalReview[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [newReviewRating, setNewReviewRating] = useState(5);
+  const [newReviewFeedback, setNewReviewFeedback] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeHospital) return;
+    const fetchReviews = async () => {
+      setLoadingReviews(true);
+      try {
+        const q = query(collection(db, 'hospital_reviews'), where('hospitalId', '==', activeHospital.id));
+        const snap = await getDocs(q);
+        const list: HospitalReview[] = [];
+        snap.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() } as HospitalReview);
+        });
+        list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        setActiveHospitalReviews(list);
+      } catch (err) {
+        console.warn('Could not fetch reviews:', err);
+        setActiveHospitalReviews([]);
+      } finally {
+        setLoadingReviews(false);
+      }
+    };
+    fetchReviews();
+  }, [activeHospital]);
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeHospital) return;
+    if (!auth.currentUser) {
+      setReviewError('You must be signed in to leave feedback and ratings.');
+      return;
+    }
+    if (!newReviewFeedback.trim()) {
+      setReviewError('Please write your feedback.');
+      return;
+    }
+
+    setSubmittingReview(true);
+    setReviewError(null);
+
+    try {
+      const reviewId = 'rev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+      const newReview: HospitalReview = {
+        id: reviewId,
+        hospitalId: activeHospital.id,
+        userId: auth.currentUser.uid,
+        userName: auth.currentUser.displayName || auth.currentUser.email || 'Verified Donor',
+        rating: newReviewRating,
+        feedback: newReviewFeedback.trim(),
+        createdAt: new Date().toISOString(),
+      };
+
+      await setDoc(doc(db, 'hospital_reviews', reviewId), newReview);
+      setActiveHospitalReviews([newReview, ...activeHospitalReviews]);
+      setNewReviewFeedback('');
+      setNewReviewRating(5);
+      setReviewSuccess('Review and rating published successfully!');
+      setTimeout(() => setReviewSuccess(null), 4000);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `hospital_reviews/${activeHospital.id}`);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   // Fetch from Firestore if available, otherwise use initial master database
   useEffect(() => {
@@ -911,6 +983,107 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* Community Ratings & Reviews */}
+              <div className="space-y-4 pt-4 border-t border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-base font-black text-gray-900 flex items-center gap-2">
+                      <span>⭐ Community Ratings & Feedback</span>
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Real feedback and ratings from verified donors and patients.
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-black text-amber-500">
+                      {activeHospitalReviews.length > 0
+                        ? (activeHospitalReviews.reduce((acc, r) => acc + r.rating, 0) / activeHospitalReviews.length).toFixed(1)
+                        : (activeHospital.rating || 4.2)}
+                      <span className="text-xs font-semibold text-gray-400"> / 5</span>
+                    </div>
+                    <div className="text-[11px] font-bold text-gray-500">
+                      {activeHospitalReviews.length} {activeHospitalReviews.length === 1 ? 'review' : 'reviews'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Leave Review Form */}
+                <div className="bg-rose-50/50 p-4 rounded-2xl border border-rose-100 space-y-3">
+                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Leave Your Feedback & Rating</h4>
+                  {reviewError && (
+                    <div className="p-2 bg-red-100 text-red-700 text-xs rounded-xl font-medium">{reviewError}</div>
+                  )}
+                  {reviewSuccess && (
+                    <div className="p-2 bg-emerald-100 text-emerald-800 text-xs rounded-xl font-medium">{reviewSuccess}</div>
+                  )}
+                  <form onSubmit={handleReviewSubmit} className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-gray-700">Rating:</span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            type="button"
+                            key={star}
+                            onClick={() => setNewReviewRating(star)}
+                            className={`text-lg transition-colors ${star <= newReviewRating ? 'text-amber-500' : 'text-gray-300'}`}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-xs font-bold text-amber-600 ml-1">({newReviewRating}/5)</span>
+                    </div>
+                    <textarea
+                      value={newReviewFeedback}
+                      onChange={(e) => setNewReviewFeedback(e.target.value)}
+                      placeholder={auth.currentUser ? "Write about your experience, emergency responsiveness, cleanliness, or staff care..." : "Sign in to leave a review for this hospital..."}
+                      disabled={!auth.currentUser}
+                      rows={2}
+                      maxLength={500}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-red-500 focus:outline-none disabled:bg-gray-100"
+                    />
+                    <div className="flex items-center justify-between">
+                      {!auth.currentUser ? (
+                        <span className="text-xs text-red-600 font-semibold">Please sign in from the header to submit reviews.</span>
+                      ) : (
+                        <span className="text-[11px] text-gray-500">Posting as {auth.currentUser.displayName || auth.currentUser.email}</span>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={submittingReview || !auth.currentUser}
+                        className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 shadow-sm"
+                      >
+                        {submittingReview ? 'Submitting...' : 'Post Review'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                {/* Reviews List */}
+                <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                  {loadingReviews ? (
+                    <div className="text-center py-4 text-xs text-gray-500">Loading reviews...</div>
+                  ) : activeHospitalReviews.length === 0 ? (
+                    <div className="text-center py-6 bg-gray-50 rounded-2xl border border-gray-100 text-xs text-gray-500">
+                      No community reviews yet. Be the first to share your experience with this hospital!
+                    </div>
+                  ) : (
+                    activeHospitalReviews.map((rev) => (
+                      <div key={rev.id} className="p-3 bg-white rounded-2xl border border-gray-200/80 shadow-xs space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-black text-gray-900">{rev.userName}</span>
+                          <div className="flex items-center gap-1 text-xs">
+                            <span className="text-amber-500 font-bold">{'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}</span>
+                            <span className="text-gray-400 text-[10px]">({new Date(rev.createdAt).toLocaleDateString()})</span>
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-700 leading-relaxed">{rev.feedback}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
 
               {/* Verification & Source */}

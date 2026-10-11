@@ -290,3 +290,14 @@ export interface HospitalChangeReport {
   createdAt: string;
 }
 
+export interface HospitalReview {
+  id: string;
+  hospitalId: string;
+  userId: string;
+  userName: string;
+  rating: number; // 1-5
+  feedback: string;
+  createdAt: string;
+}
+
+
