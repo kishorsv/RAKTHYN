@@ -66,13 +66,13 @@ export const AboutResources: React.FC<AboutResourcesProps> = ({ onNavigate }) =>
       <div className="text-center max-w-3xl mx-auto mb-16">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
           <Heart size={14} className="fill-current" />
-          The RAKTHYN Mission
+          The RaktSeva Mission
         </div>
         <h1 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
           Innovation That Connects Lives
         </h1>
         <p className="text-base text-slate-600 mt-4 leading-relaxed">
-          In India, every two seconds someone needs blood. RAKTHYN is committed to ending preventable blood shortages by bridging donors, emergency attendants, and certified medical facilities with zero commercial middlemen.
+          In India, every two seconds someone needs blood. RaktSeva is committed to ending preventable blood shortages by bridging donors, emergency attendants, and certified medical facilities with zero commercial middlemen.
         </p>
       </div>
 
@@ -128,7 +128,7 @@ export const AboutResources: React.FC<AboutResourcesProps> = ({ onNavigate }) =>
           </span>
           <h3 className="text-2xl sm:text-3xl font-black mb-3">The Bombay Blood Group (hh Phenotype)</h3>
           <p className="text-xs sm:text-sm text-rose-100 leading-relaxed mb-6">
-            Discovered in Mumbai in 1952, individuals with the Bombay phenotype lack the H antigen. They can donate blood to any ABO recipient, but can strictly receive red blood cells ONLY from another Bombay blood donor. RAKTHYN maintains a dedicated priority register for rare blood phenotypes across Indian states.
+            Discovered in Mumbai in 1952, individuals with the Bombay phenotype lack the H antigen. They can donate blood to any ABO recipient, but can strictly receive red blood cells ONLY from another Bombay blood donor. RaktSeva maintains a dedicated priority register for rare blood phenotypes across Indian states.
           </p>
 
           <button

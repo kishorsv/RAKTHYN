@@ -24,7 +24,7 @@ interface AuthContextType {
 const DEMO_USERS: Record<string, User> = {
   donor: {
     uid: 'demo_donor_1',
-    email: 'ananya.donor@rakthyn.org',
+    email: 'ananya.donor@raktseva.org',
     displayName: 'Ananya Sharma',
     phoneNumber: '+91 98451 22345',
     role: 'donor',
@@ -32,7 +32,7 @@ const DEMO_USERS: Record<string, User> = {
   },
   admin: {
     uid: 'demo_admin_1',
-    email: 'admin.director@rakthyn.org',
+    email: 'admin.director@raktseva.org',
     displayName: 'Dr. Vikramaditya (Admin)',
     phoneNumber: '+91 98800 11223',
     role: 'admin',
@@ -48,7 +48,7 @@ const DEMO_USERS: Record<string, User> = {
   },
   doctor: {
     uid: 'demo_doc_1',
-    email: 'dr.guleria@rakthyn.org',
+    email: 'dr.guleria@raktseva.org',
     displayName: 'Dr. Randeep Guleria',
     phoneNumber: '+91-11-26588500',
     role: 'doctor',
@@ -87,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const u: User = {
           uid: firebaseUser.uid,
           email: firebaseUser.email || '',
-          displayName: firebaseUser.displayName || 'RAKTHYN Member',
+          displayName: firebaseUser.displayName || 'RaktSeva Member',
           role: (localStorage.getItem(`rakthyn_role_${firebaseUser.uid}`) as User['role']) || 'donor',
           isVerified: true
         };
@@ -195,7 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         state: 'Karnataka',
         pincode: '560001',
         phone: '+91 98451 22345',
-        email: 'ananya.donor@rakthyn.org',
+        email: 'ananya.donor@raktseva.org',
         totalDonations: 8,
         isAvailable: true,
         isVerified: true,

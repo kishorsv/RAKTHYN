@@ -66,7 +66,7 @@ export const DonorDirectory: React.FC<DonorDirectoryProps> = ({
 
   const handleWhatsApp = (donor: Donor) => {
     const text = encodeURIComponent(
-      `Hello ${donor.name}, I found your voluntary blood donor profile on RAKTHYN (${donor.bloodGroup}). Are you available for a voluntary donation?`
+      `Hello ${donor.name}, I found your voluntary blood donor profile on RaktSeva (${donor.bloodGroup}). Are you available for a voluntary donation?`
     );
     window.open(`https://wa.me/${donor.phone.replace(/[^0-9]/g, '')}?text=${text}`, '_blank');
   };
@@ -270,7 +270,7 @@ export const DonorDirectory: React.FC<DonorDirectoryProps> = ({
       <div className="mt-12 bg-rose-50/70 border border-red-100 rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-4 text-xs text-slate-600">
         <ShieldCheck size={32} className="text-red-600 shrink-0" />
         <p>
-          <strong className="text-slate-900">Zero Middlemen Policy:</strong> RAKTHYN strictly prohibits buying or selling of blood. In India, under the National Blood Policy and Drugs and Cosmetics Act, selling blood is illegal. All donors listed here are voluntary lifesavers.
+          <strong className="text-slate-900">Zero Middlemen Policy:</strong> RaktSeva strictly prohibits buying or selling of blood. In India, under the National Blood Policy and Drugs and Cosmetics Act, selling blood is illegal. All donors listed here are voluntary lifesavers.
         </p>
       </div>
 

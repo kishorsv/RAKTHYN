@@ -33,13 +33,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </svg>
               </div>
               <div>
-                <span className="text-2xl font-black text-white tracking-tight">RaktKhoj</span>
-                <span className="block text-[10px] text-rose-400 font-semibold">Find Blood . Save Lives</span>
+                <span className="text-2xl font-black text-white tracking-tight">RaktSeva</span>
+                <span className="block text-[10px] text-rose-400 font-semibold">Every Drop Counts. Every Life Matters.</span>
               </div>
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed mb-6 max-w-sm">
-              RaktKhoj is a modern voluntary blood donor network connecting patients with generous voluntary donors and certified blood banks in real time across India.
+              RaktSeva is a modern voluntary blood donor network connecting patients with generous voluntary donors and certified blood banks in real time across India.
             </p>
 
             <div className="text-xs text-rose-300 bg-red-950/40 p-3 rounded-2xl border border-red-900/40">
@@ -118,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <ul className="space-y-2.5 text-xs">
               <li className="flex items-center gap-2">
                 <Mail size={14} className="text-red-500 shrink-0" />
-                <span>support@raktkhoj.in</span>
+                <span>support@raktseva.in</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone size={14} className="text-red-500 shrink-0" />
@@ -159,9 +159,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom copyright bar */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© 2026 RaktKhoj. All rights reserved.</p>
+          <p>© 2026 RaktSeva. All rights reserved.</p>
           <p className="text-rose-400 font-medium">
-            Donate Blood · Save Lives · Build a Healthier Tomorrow
+            Every Drop Counts · Every Life Matters
           </p>
         </div>
       </div>

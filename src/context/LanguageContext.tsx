@@ -16,8 +16,8 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 
 export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
   en: {
-    app_title: "RaktKhoj",
-    tagline: "Find Blood . Save Lives",
+    app_title: "RaktSeva",
+    tagline: "Every Drop Counts. Every Life Matters.",
     nav_home: "Home",
     nav_donors: "Find Donors",
     nav_become_donor: "Become a Donor",
@@ -37,9 +37,9 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     
     // Hero Section
     hero_eyebrow: "TOGETHER WE SAVE LIVES",
-    hero_title_part1: "Donate Blood, ",
-    hero_title_part2: "Give Hope",
-    hero_desc: "RAKTHYN connects blood donors, people in need, hospitals and doctors — building a healthier, safer tomorrow.",
+    hero_title_part1: "Every Drop Counts, ",
+    hero_title_part2: "Every Life Matters",
+    hero_desc: "RaktSeva connects blood donors, people in need, hospitals and doctors — building a healthier, safer tomorrow.",
     btn_find_donor: "Find a Donor",
     btn_find_hospitals: "Find Nearby Hospitals",
     badge_verified_donors: "Verified Donors",
@@ -69,7 +69,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     impact_tag: "Small Act, Big Impact ♡",
     impact_title_part1: "A Healthier Tomorrow Starts With ",
     impact_title_part2: "You",
-    impact_desc: "RAKTHYN is more than a platform — it's a community that cares. Together, we can save lives, support patients and build a stronger, healthier society.",
+    impact_desc: "RaktSeva is more than a platform — it's a community that cares. Together, we can save lives, support patients and build a stronger, healthier society.",
     btn_learn_more: "Learn More",
     stat_donors: "5,000+",
     stat_donors_label: "Registered Donors",
@@ -101,8 +101,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     empty_no_results: "No records found matching your filters."
   },
   kn: {
-    app_title: "ರಕ್ತಾಯನ್",
-    tagline: "ರಕ್ತದಾನ ಮಾಡಿ · ಜೀವ ಉಳಿಸಿ",
+    app_title: "ರಕ್ತಸೇವಾ",
+    tagline: "ಪ್ರತಿ ಹನಿಯೂ ಅಮೂಲ್ಯ · ಪ್ರತಿ ಜೀವವೂ ಮುಖ್ಯ",
     nav_home: "ಮುಖಪುಟ",
     nav_about: "ನಮ್ಮ ಬಗ್ಗೆ",
     nav_donors: "ದಾನಿಗಳನ್ನು ಹುಡುಕಿ",
@@ -121,7 +121,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     hero_eyebrow: "ಒಟ್ಟಾಗಿ ನಾವು ಜೀವ ಉಳಿಸುತ್ತೇವೆ",
     hero_title_part1: "ರಕ್ತದಾನ ಮಾಡಿ, ",
     hero_title_part2: "ಭರವಸೆ ನೀಡಿ",
-    hero_desc: "ರಕ್ತಾಯನ್ ರಕ್ತದಾನಿಗಳು, ರೋಗಿಗಳು, ಆಸ್ಪತ್ರೆಗಳು ಮತ್ತು ವೈದ್ಯರನ್ನು ಜೋಡಿಸಿ — ಆರೋಗ್ಯಕರ ಮತ್ತು ಸುರಕ್ಷಿತ ನಾಳೆಯನ್ನು ನಿರ್ಮಿಸುತ್ತದೆ.",
+    hero_desc: "ರಕ್ತಸೇವಾ ರಕ್ತದಾನಿಗಳು, ರೋಗಿಗಳು, ಆಸ್ಪತ್ರೆಗಳು ಮತ್ತು ವೈದ್ಯರನ್ನು ಜೋಡಿಸಿ — ಆರೋಗ್ಯಕರ ಮತ್ತು ಸುರಕ್ಷಿತ ನಾಳೆಯನ್ನು ನಿರ್ಮಿಸುತ್ತದೆ.",
     btn_find_donor: "ದಾನಿಗಳನ್ನು ಹುಡುಕಿ",
     btn_find_hospitals: "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳು",
     badge_verified_donors: "ಪರಿಶೀಲಿತ ದಾನಿಗಳು",
@@ -151,7 +151,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     impact_tag: "ಸಣ್ಣ ಕಾರ್ಯ, ದೊಡ್ಡ ಪ್ರಭಾವ ♡",
     impact_title_part1: "ಆರೋಗ್ಯಕರ ನಾಳೆ ನಿಮ್ಮಿಂದಲೇ ",
     impact_title_part2: "ಪ್ರಾರಂಭ",
-    impact_desc: "ರಕ್ತಾಯನ್ ಕೇವಲ ವೇದಿಕೆಯಲ್ಲ — ಇದು ಕಾಳಜಿಯುಳ್ಳ ಜೀವಪರ ಸಮುದಾಯ. ಒಟ್ಟಾಗಿ ನಾವು ಜೀವಗಳನ್ನು ಉಳಿಸಬಹುದು.",
+    impact_desc: "ರಕ್ತಸೇವಾ ಕೇವಲ ವೇದಿಕೆಯಲ್ಲ — ಇದು ಕಾಳಜಿಯುಳ್ಳ ಜೀವಪರ ಸಮುದಾಯ. ಒಟ್ಟಾಗಿ ನಾವು ಜೀವಗಳನ್ನು ಉಳಿಸಬಹುದು.",
     btn_learn_more: "ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ",
     stat_donors: "5,000+",
     stat_donors_label: "ನೋಂದಾಯಿತ ದಾನಿಗಳು",
@@ -183,8 +183,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     empty_no_results: "ಯಾವುದೇ ಫಲಿತಾಂಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ."
   },
   hi: {
-    app_title: "रक्तयन",
-    tagline: "रक्तदान करें · जीवन बचाएं",
+    app_title: "रक्तसेवा",
+    tagline: "हर बूंद मायने रखती है · हर जीवन महत्वपूर्ण है",
     nav_home: "होम",
     nav_about: "हमारे बारे में",
     nav_donors: "रक्तदाता खोजें",
@@ -203,7 +203,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     hero_eyebrow: "साथ मिलकर हम जीवन बचाते हैं",
     hero_title_part1: "रक्तदान करें, ",
     hero_title_part2: "आशा दें",
-    hero_desc: "रक्तयन रक्तदाताओं, जरूरतमंद मरीजों, अस्पतालों और डॉक्टरों को जोड़कर एक स्वस्थ और सुरक्षित कल का निर्माण करता है।",
+    hero_desc: "रक्तसेवा रक्तदाताओं, जरूरतमंद मरीजों, अस्पतालों और डॉक्टरों को जोड़कर एक स्वस्थ और सुरक्षित कल का निर्माण करता है।",
     btn_find_donor: "रक्तदाता खोजें",
     btn_find_hospitals: "निकटतम अस्पताल",
     badge_verified_donors: "सत्यापित रक्तदाता",

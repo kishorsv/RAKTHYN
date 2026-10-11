@@ -42,7 +42,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onNavigate }) => {
               Saving Lives is Simple
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed mb-6">
-              Just a few clicks can make a huge difference. Here's how RaktKhoj helps you connect directly with verified lifesavers.
+              Just a few clicks can make a huge difference. Here's how RaktSeva helps you connect directly with verified lifesavers.
             </p>
             <button
               onClick={() => onNavigate('about')}

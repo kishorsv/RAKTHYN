@@ -51,7 +51,7 @@ export const ImpactSection: React.FC<ImpactSectionProps> = ({
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
               {t(
                 'impact_desc',
-                'RAKTHYN is more than a platform — it’s a community that cares. Together, we can save lives, support patients and build a stronger, healthier society.'
+                'RaktSeva is more than a platform — it’s a community that cares. Together, we can save lives, support patients and build a stronger, healthier society.'
               )}
             </p>
 

@@ -66,7 +66,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
             <div>
               <h3 className="text-xl font-black text-slate-900 tracking-tight">
-                {mode === 'login' ? 'Login to RAKTHYN' : 'Join the RAKTHYN Network'}
+                {mode === 'login' ? 'Login to RaktSeva' : 'Join the RaktSeva Network'}
               </h3>
               <p className="text-xs text-slate-500">
                 {mode === 'login' ? 'Access your donor profile & alerts' : 'Become a verified lifesaver today'}
@@ -174,7 +174,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             disabled={loading}
             className="w-full py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow-md shadow-red-600/30 transition-all active:scale-95 disabled:opacity-50"
           >
-            {loading ? 'Processing...' : mode === 'login' ? 'Sign In' : 'Create RAKTHYN Account'}
+            {loading ? 'Processing...' : mode === 'login' ? 'Sign In' : 'Create RaktSeva Account'}
           </button>
         </form>
 

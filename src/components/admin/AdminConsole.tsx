@@ -38,7 +38,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold uppercase tracking-wider mb-2">
             <ShieldCheck size={14} />
-            RAKTHYN Administrative Governance
+            RaktSeva Administrative Governance
           </div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">
             Compliance & Verification Console

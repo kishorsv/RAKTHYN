@@ -32,7 +32,7 @@ export const TrustSection: React.FC = () => {
         {/* Top Header */}
         <div className="mb-10">
           <span className="text-xs font-black uppercase tracking-widest text-red-600 mb-1.5 block">
-            WHY RAKTKHOJ
+            WHY RAKTSEVA
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
             Trusted. Safe. Community Driven.

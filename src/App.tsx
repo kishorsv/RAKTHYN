@@ -76,7 +76,7 @@ export const App: React.FC = () => {
     },
     {
       id: 'notif_2',
-      title: 'RaktKhoj Community Badge: Gold Donor',
+      title: 'RaktSeva Community Badge: Gold Donor',
       message: 'Congratulations! Your consistent voluntary blood donations have impacted 24 lives.',
       type: 'verification',
       createdAt: '1 hour ago',
@@ -185,7 +185,7 @@ export const App: React.FC = () => {
             {/* 2. Stats & Impact Bar */}
             <StatsBar />
 
-            {/* 3. How RaktKhoj Works (Saving Lives is Simple) */}
+            {/* 3. How RaktSeva Works (Saving Lives is Simple) */}
             <HowItWorks onNavigate={handleNavigate} />
 
             {/* 4. Explore Blood Groups (Find Your Blood Group) */}
@@ -200,7 +200,7 @@ export const App: React.FC = () => {
             {/* 6. Urgent Help Needed / Emergency Blood Request Banner */}
             <EmergencyRequestBanner onNavigate={handleNavigate} />
 
-            {/* 7. Why RaktKhoj (Trust & Safety) */}
+            {/* 7. Why RaktSeva (Trust & Safety) */}
             <TrustSection />
 
             {/* 8. Voices from Our Community (Real Stories) */}

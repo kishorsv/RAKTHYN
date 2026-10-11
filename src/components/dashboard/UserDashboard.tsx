@@ -79,7 +79,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const fulfilledRequestsCount = myRequests.filter(r => r.status === 'Fulfilled').length;
 
   const handleShareWhatsApp = (req: EmergencyRequest) => {
-    const message = `🚨 *URGENT BLOOD REQUIRED — RaktKhoj* 🚨\n\nPatient: ${req.patientName}\nBlood Group: *${req.bloodGroup}* (${req.unitsRequired} Units)\nUrgency: *${req.urgency}*\nHospital: ${req.hospitalName}, ${req.city}\nAttendant: ${req.attendantName} (${req.attendantPhone})\n\nHelp save a life: https://raktkhoj-blood-donor.ai.studio`;
+    const message = `🚨 *URGENT BLOOD REQUIRED — RaktSeva* 🚨\n\nPatient: ${req.patientName}\nBlood Group: *${req.bloodGroup}* (${req.unitsRequired} Units)\nUrgency: *${req.urgency}*\nHospital: ${req.hospitalName}, ${req.city}\nAttendant: ${req.attendantName} (${req.attendantPhone})\n\nHelp save a life: https://raktkhoj-blood-donor.ai.studio`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -90,7 +90,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-            <span>RaktKhoj</span>
+            <span>RaktSeva</span>
             <span>/</span>
             <span className="text-red-600 font-medium">Dashboard</span>
           </div>
@@ -357,7 +357,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   <div className="flex items-center gap-2">
                     <Droplet size={16} className="fill-white" />
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider block">RaktKhoj Medical ID</span>
+                      <span className="text-xs font-bold uppercase tracking-wider block">RaktSeva Medical ID</span>
                       <span className="text-[11px] text-rose-200">National Voluntary Donor Pass</span>
                     </div>
                   </div>
@@ -534,7 +534,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <div className="bg-gradient-to-r from-red-700 to-crimson-800 text-white p-5 flex items-center justify-between">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider block">Official Donor Identity Pass</span>
-                <span className="text-sm font-semibold">RaktKhoj Voluntary Network</span>
+                <span className="text-sm font-semibold">RaktSeva Voluntary Network</span>
               </div>
               <div className="w-12 h-12 rounded-xl bg-white text-red-600 font-bold text-lg flex items-center justify-center">
                 {donorProfile?.bloodGroup || 'O+'}

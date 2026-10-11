@@ -79,10 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <div className="flex flex-col">
               <span className="text-2xl font-black tracking-tight text-white group-hover:text-red-400 transition-colors">
-                RaktKhoj
+                RaktSeva
               </span>
               <span className="text-[10px] font-semibold text-rose-300/80 tracking-wider">
-                Find Blood . Save Lives
+                Every Drop Counts. Every Life Matters.
               </span>
             </div>
           </div>

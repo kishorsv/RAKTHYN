@@ -97,7 +97,7 @@ export const EmergencyFeed: React.FC<EmergencyFeedProps> = ({ requests, onAddReq
   };
 
   const handleShareWhatsApp = (req: EmergencyRequest) => {
-    const message = `🚨 *URGENT BLOOD REQUIRED — RAKTHYN* 🚨\n\nPatient: ${req.patientName}\nBlood Group: *${req.bloodGroup}* (${req.unitsRequired} Units)\nUrgency: *${req.urgency}*\nHospital: ${req.hospitalName}, ${req.city}\nAttendant: ${req.attendantName} (${req.attendantPhone})\n\nPlease help or share with voluntary donors: https://raktkhoj-blood-donor.ai.studio`;
+    const message = `🚨 *URGENT BLOOD REQUIRED — RaktSeva* 🚨\n\nPatient: ${req.patientName}\nBlood Group: *${req.bloodGroup}* (${req.unitsRequired} Units)\nUrgency: *${req.urgency}*\nHospital: ${req.hospitalName}, ${req.city}\nAttendant: ${req.attendantName} (${req.attendantPhone})\n\nPlease help or share with voluntary donors: https://raktkhoj-blood-donor.ai.studio`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 

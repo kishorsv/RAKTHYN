@@ -30,7 +30,7 @@ export const AiNavigator: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: 'ai',
-      text: "Namaste! I am the RAKTHYN AI Health Navigator. I can help you check blood compatibility, determine if you are eligible to donate today, or answer medical questions regarding voluntary blood donation in India.",
+      text: "Namaste! I am the RaktSeva AI Health Navigator. I can help you check blood compatibility, determine if you are eligible to donate today, or answer medical questions regarding voluntary blood donation in India.",
       time: "Just now"
     }
   ]);
@@ -123,7 +123,7 @@ export const AiNavigator: React.FC = () => {
       <div className="text-center max-w-2xl mx-auto mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-2">
           <Sparkles size={14} />
-          RAKTHYN AI Health Navigator
+          RaktSeva AI Health Navigator
         </div>
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
           Intelligent Healthcare & Blood Advisory
@@ -196,7 +196,7 @@ export const AiNavigator: React.FC = () => {
                 <div className="w-7 h-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
                   <Bot size={15} />
                 </div>
-                <span>RAKTHYN AI is typing...</span>
+                <span>RaktSeva AI is typing...</span>
               </div>
             )}
           </div>

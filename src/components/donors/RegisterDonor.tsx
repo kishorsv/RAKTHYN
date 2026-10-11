@@ -124,7 +124,7 @@ export const RegisterDonor: React.FC<RegisterDonorProps> = ({
           Thank You, Lifesaver!
         </h2>
         <p className="text-sm text-slate-600 mb-8 leading-relaxed">
-          Your voluntary blood donor profile is now active on RAKTHYN. Patients and hospitals in your district can now reach you in times of urgent need.
+          Your voluntary blood donor profile is now active on RaktSeva. Patients and hospitals in your district can now reach you in times of urgent need.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -362,7 +362,7 @@ export const RegisterDonor: React.FC<RegisterDonorProps> = ({
                 className="mt-0.5 w-4 h-4 text-red-600 rounded-sm border-slate-300 focus:ring-red-500"
               />
               <span>
-                I consent to be contacted voluntarily by verified patients and hospitals on RAKTHYN without any commercial compensation.
+                I consent to be contacted voluntarily by verified patients and hospitals on RaktSeva without any commercial compensation.
               </span>
             </label>
           </div>

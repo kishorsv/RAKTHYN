@@ -10,19 +10,19 @@ interface Testimonial {
 
 const TESTIMONIALS: Testimonial[] = [
   {
-    quote: "RaktKhoj helped me find a donor for my father within hours. We are forever grateful!",
+    quote: "RaktSeva helped me find a donor for my father within hours. We are forever grateful!",
     author: "Priya S.",
     location: "Bengaluru",
     avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80"
   },
   {
-    quote: "As a rare AB- donor, RaktKhoj allows me to receive instant alerts whenever someone in acute crisis needs my blood.",
+    quote: "As a rare AB- donor, RaktSeva allows me to receive instant alerts whenever someone in acute crisis needs my blood.",
     author: "Mohammed Farhan",
     location: "Mumbai",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
   },
   {
-    quote: "During my mother's cardiac surgery, RaktKhoj connected us with two O- voluntary donors in 45 minutes.",
+    quote: "During my mother's cardiac surgery, RaktSeva connected us with two O- voluntary donors in 45 minutes.",
     author: "Rohan V.",
     location: "Hyderabad",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
