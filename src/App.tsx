@@ -12,6 +12,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AiAssistantPage } from './pages/AiAssistantPage';
+import { HospitalsPage } from './pages/HospitalsPage';
 import { EmergencyRequestModal } from './components/EmergencyRequestModal';
 import { FloatingAiWidget } from './components/FloatingAiWidget';
 
@@ -68,6 +69,8 @@ export default function App() {
         return <AdminDashboardPage onNavigate={handleNavigate} />;
       case 'ai-assistant':
         return <AiAssistantPage onNavigate={handleNavigate} />;
+      case 'hospitals':
+        return <HospitalsPage onNavigate={handleNavigate} />;
       default:
         return (
           <HomePage

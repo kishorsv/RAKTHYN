@@ -14,6 +14,7 @@ import {
   MapPin,
   ChevronRight,
   Info,
+  Building2,
 } from 'lucide-react';
 import { BloodGroup, ALL_BLOOD_GROUPS, BLOOD_COMPATIBILITY, EmergencyRequest } from '../types';
 import { BloodGroupBadge } from '../components/BloodGroupBadge';
@@ -195,6 +196,13 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Quick CTAs */}
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <button
+                onClick={() => onNavigate('hospitals')}
+                className="flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-red-600 bg-white border border-gray-200 hover:border-red-300 px-4 py-2 rounded-xl transition-colors shadow-2xs"
+              >
+                <Building2 className="w-4 h-4 text-red-600" />
+                <span>Browse India Hospitals</span>
+              </button>
               <button
                 onClick={() => onNavigate('register-donor')}
                 className="flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-red-600 bg-white border border-gray-200 hover:border-red-300 px-4 py-2 rounded-xl transition-colors shadow-2xs"

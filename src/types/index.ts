@@ -184,7 +184,9 @@ export type HospitalSpecialty =
   | 'Pulmonology'
   | 'Obstetrics & Gynecology'
   | 'Urology'
-  | 'General Surgery';
+  | 'General Surgery'
+  | 'Organ Transplant'
+  | 'Hematology';
 
 export type VerificationStatus =
   | 'Verified'

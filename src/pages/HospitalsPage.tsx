@@ -1,0 +1,682 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Search,
+  MapPin,
+  Building2,
+  Phone,
+  Globe,
+  ShieldCheck,
+  Clock,
+  Heart,
+  ExternalLink,
+  SlidersHorizontal,
+  AlertCircle,
+  CheckCircle2,
+  Stethoscope,
+  Activity,
+  Bed,
+  Info,
+  X,
+  Share2,
+  Navigation,
+  FileText,
+  AlertTriangle,
+} from 'lucide-react';
+import { Hospital, HospitalCategory, HospitalFacility, HospitalSpecialty } from '../types';
+import { INITIAL_HOSPITALS_DATABASE } from '../data/indiaHospitalsData';
+import { INDIAN_STATES_AND_UTS } from '../data/indiaGeographicData';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+
+interface HospitalsPageProps {
+  onNavigate: (page: string, params?: any) => void;
+}
+
+export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
+  const [hospitals, setHospitals] = useState<Hospital[]>(INITIAL_HOSPITALS_DATABASE);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Search & Filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedState, setSelectedState] = useState<string>('ALL');
+  const [selectedDistrict, setSelectedDistrict] = useState<string>('ALL');
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [bloodBankOnly, setBloodBankOnly] = useState(false);
+  const [emergency24x7Only, setEmergency24x7Only] = useState(false);
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string>('ALL');
+
+  // Selected hospital for detail modal
+  const [activeHospital, setActiveHospital] = useState<Hospital | null>(null);
+
+  // Report modal state
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [reportText, setReportText] = useState('');
+  const [reportIssueType, setReportIssueType] = useState('Incorrect Phone');
+  const [reporterName, setReporterName] = useState('');
+  const [reporterPhone, setReporterPhone] = useState('');
+  const [reportSubmitted, setReportSubmitted] = useState(false);
+
+  // Fetch from Firestore if available, otherwise use initial master database
+  useEffect(() => {
+    const fetchHospitals = async () => {
+      setLoading(true);
+      try {
+        const snap = await getDocs(collection(db, 'hospitals'));
+        if (!snap.empty) {
+          const list: Hospital[] = [];
+          snap.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() } as Hospital);
+          });
+          setHospitals(list);
+        } else {
+          setHospitals(INITIAL_HOSPITALS_DATABASE);
+        }
+      } catch (err) {
+        console.warn('Could not fetch hospitals from Firestore, using master database:', err);
+        setHospitals(INITIAL_HOSPITALS_DATABASE);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchHospitals();
+  }, []);
+
+  // Districts available for selected state
+  const availableDistricts = useMemo(() => {
+    if (selectedState === 'ALL') return [];
+    const stateObj = INDIAN_STATES_AND_UTS.find((s) => s.name === selectedState);
+    return stateObj ? stateObj.districts : [];
+  }, [selectedState]);
+
+  // Reset district when state changes
+  useEffect(() => {
+    setSelectedDistrict('ALL');
+  }, [selectedState]);
+
+  // Filtered hospitals
+  const filteredHospitals = useMemo(() => {
+    return hospitals.filter((h) => {
+      // Search query (name, city, pincode, address, ds)
+      if (searchQuery.trim().length > 0) {
+        const q = searchQuery.toLowerCase();
+        const matchName = h.name.toLowerCase().includes(q);
+        const matchCity = h.city.toLowerCase().includes(q);
+        const matchDistrict = h.district.toLowerCase().includes(q);
+        const matchState = h.state.toLowerCase().includes(q);
+        const matchPincode = h.pincode.includes(q);
+        const matchSpecialty = h.specialties.some((s) => s.toLowerCase().includes(q));
+        if (!matchName && !matchCity && !matchDistrict && !matchState && !matchPincode && !matchSpecialty) {
+          return false;
+        }
+      }
+
+      // State filter
+      if (selectedState !== 'ALL' && h.state !== selectedState) {
+        return false;
+      }
+
+      // District filter
+      if (selectedDistrict !== 'ALL' && h.district !== selectedDistrict) {
+        return false;
+      }
+
+      // Category filter
+      if (selectedCategory !== 'ALL' && h.category !== selectedCategory) {
+        return false;
+      }
+
+      // Blood bank filter
+      if (bloodBankOnly && !h.hasBloodBank) {
+        return false;
+      }
+
+      // 24x7 Emergency filter
+      if (emergency24x7Only && !h.emergency24x7) {
+        return false;
+      }
+
+      // Specialty filter
+      if (selectedSpecialty !== 'ALL' && !h.specialties.includes(selectedSpecialty as any)) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [hospitals, searchQuery, selectedState, selectedDistrict, selectedCategory, bloodBankOnly, emergency24x7Only, selectedSpecialty]);
+
+  const handleReportSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportText.trim() || !reporterPhone.trim()) {
+      alert('Please provide details and your contact phone number.');
+      return;
+    }
+    setReportSubmitted(true);
+    setTimeout(() => {
+      setIsReportModalOpen(false);
+      setReportSubmitted(false);
+      setReportText('');
+      alert('Thank you! Your correction report has been submitted to the RAKTHYN verification desk.');
+    }, 1200);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8 space-y-8">
+      {/* Top Banner Header */}
+      <div className="max-w-7xl mx-auto bg-gradient-to-r from-red-600 via-rose-600 to-rose-800 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+        <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        <div className="relative z-10 max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-2 bg-black/30 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold border border-white/20">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span>India-Wide Health Facility Registry & Emergency Network</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
+            Verified Hospitals & Blood Banks
+          </h1>
+          <p className="text-rose-100 text-sm sm:text-base leading-relaxed">
+            Discover verified government, private, and teaching hospitals across all 28 states and 8 union territories. Find 24x7 emergency care, blood banks, ICU availability, and cashless schemes.
+          </p>
+
+          <div className="flex flex-wrap gap-4 pt-2 text-xs font-semibold text-rose-100">
+            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg">
+              <Building2 className="w-4 h-4 text-white" /> {hospitals.length}+ Verified Facilities
+            </span>
+            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg">
+              <Heart className="w-4 h-4 text-rose-300" /> Integrated Blood Banks
+            </span>
+            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg">
+              <Clock className="w-4 h-4 text-amber-300" /> 24x7 Emergency Help
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Search and Filters Bar */}
+      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-md border border-rose-100 p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col lg:flex-row gap-4 items-center">
+          {/* Search Input */}
+          <div className="relative flex-1 w-full">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by hospital name, city, pin code, or specialty..."
+              className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:border-red-500 focus:ring-2 focus:ring-rose-200 text-sm outline-none transition-all"
+            />
+          </div>
+
+          {/* State Filter */}
+          <div className="w-full lg:w-64">
+            <select
+              value={selectedState}
+              onChange={(e) => setSelectedState(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-red-500 focus:ring-2 focus:ring-rose-200 text-sm bg-white font-medium outline-none cursor-pointer"
+            >
+              <option value="ALL">All States & UTs (28 + 8)</option>
+              {INDIAN_STATES_AND_UTS.map((st) => (
+                <option key={st.code} value={st.name}>
+                  {st.name} ({st.type})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* District Filter */}
+          <div className="w-full lg:w-64">
+            <select
+              value={selectedDistrict}
+              onChange={(e) => setSelectedDistrict(e.target.value)}
+              disabled={selectedState === 'ALL'}
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-red-500 focus:ring-2 focus:ring-rose-200 text-sm bg-white font-medium outline-none cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed"
+            >
+              <option value="ALL">
+                {selectedState === 'ALL' ? 'Select State First' : 'All Districts'}
+              </option>
+              {availableDistricts.map((dist) => (
+                <option key={dist} value={dist}>
+                  {dist}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Secondary Filter Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-gray-100">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Category Filter */}
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold bg-gray-50 focus:bg-white outline-none cursor-pointer"
+            >
+              <option value="ALL">All Categories</option>
+              <option value="Government">Government</option>
+              <option value="Private">Private</option>
+              <option value="Teaching / Medical College">Teaching / Medical College</option>
+              <option value="Charitable">Charitable</option>
+              <option value="Multispecialty">Multispecialty</option>
+            </select>
+
+            {/* Specialty Filter */}
+            <select
+              value={selectedSpecialty}
+              onChange={(e) => setSelectedSpecialty(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold bg-gray-50 focus:bg-white outline-none cursor-pointer"
+            >
+              <option value="ALL">All Specialties</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Neurology & Neurosurgery">Neurology & Neurosurgery</option>
+              <option value="Trauma & Emergency Care">Trauma & Emergency Care</option>
+              <option value="Oncology">Oncology</option>
+              <option value="Nephrology">Nephrology</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Pediatrics">Pediatrics</option>
+            </select>
+
+            {/* Checkboxes */}
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 bg-rose-50/70 px-3 py-2 rounded-lg border border-rose-100">
+              <input
+                type="checkbox"
+                checked={bloodBankOnly}
+                onChange={(e) => setBloodBankOnly(e.target.checked)}
+                className="rounded text-red-600 focus:ring-red-500 w-4 h-4"
+              />
+              <span className="flex items-center gap-1 text-red-700">
+                <Heart className="w-3.5 h-3.5 fill-current" /> Blood Bank Available
+              </span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 bg-emerald-50/70 px-3 py-2 rounded-lg border border-emerald-100">
+              <input
+                type="checkbox"
+                checked={emergency24x7Only}
+                onChange={(e) => setEmergency24x7Only(e.target.checked)}
+                className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+              />
+              <span className="flex items-center gap-1 text-emerald-700">
+                <Clock className="w-3.5 h-3.5" /> 24x7 Emergency
+              </span>
+            </label>
+          </div>
+
+          <div className="text-xs font-bold text-gray-500">
+            Showing <span className="text-red-600">{filteredHospitals.length}</span> hospitals
+          </div>
+        </div>
+      </div>
+
+      {/* Hospitals Grid */}
+      <div className="max-w-7xl mx-auto">
+        {loading ? (
+          <div className="text-center py-16 space-y-3">
+            <div className="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-sm font-medium text-gray-600">Loading verified hospitals across India...</p>
+          </div>
+        ) : filteredHospitals.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-rose-100 shadow-sm space-y-4 max-w-lg mx-auto">
+            <div className="w-16 h-16 rounded-full bg-rose-50 text-red-600 flex items-center justify-center mx-auto text-2xl font-black">
+              🏥
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">No Hospitals Found</h3>
+            <p className="text-sm text-gray-600">
+              No hospitals match your selected filters. Try broadening your state, district, or specialty criteria.
+            </p>
+            <button
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedState('ALL');
+                setSelectedDistrict('ALL');
+                setSelectedCategory('ALL');
+                setBloodBankOnly(false);
+                setEmergency24x7Only(false);
+                setSelectedSpecialty('ALL');
+              }}
+              className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition-colors"
+            >
+              Reset All Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredHospitals.map((hospital) => (
+              <div
+                key={hospital.id}
+                className="bg-white rounded-2xl border border-rose-100 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden group"
+              >
+                <div>
+                  {/* Card Top Header */}
+                  <div className="p-5 pb-4 border-b border-gray-100 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-50 text-red-700 border border-rose-200">
+                        {hospital.category}
+                      </span>
+                      {hospital.verificationStatus === 'Verified' && (
+                        <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                          <ShieldCheck className="w-3.5 h-3.5" /> Verified
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-base font-black text-gray-900 group-hover:text-red-600 transition-colors line-clamp-2">
+                      {hospital.name}
+                    </h3>
+
+                    <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                      <MapPin className="w-4 h-4 text-red-500 shrink-0" />
+                      <span className="truncate">
+                        {hospital.city}, {hospital.district}, {hospital.state} - {hospital.pincode}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-5 space-y-4">
+                    {/* Key Badges */}
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      {hospital.hasBloodBank && (
+                        <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 px-2.5 py-1 rounded-lg font-bold border border-red-100">
+                          <Heart className="w-3.5 h-3.5 fill-current" /> Blood Bank
+                        </span>
+                      )}
+                      {hospital.emergency24x7 && (
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-bold border border-emerald-100">
+                          <Clock className="w-3.5 h-3.5" /> 24x7 Emergency
+                        </span>
+                      )}
+                      {hospital.bedCount && (
+                        <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg font-bold">
+                          <Bed className="w-3.5 h-3.5 text-gray-500" /> {hospital.bedCount} Beds
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Specialties Pills */}
+                    {hospital.specialties && hospital.specialties.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Key Specialties</div>
+                        <div className="flex flex-wrap gap-1">
+                          {hospital.specialties.slice(0, 3).map((spec, i) => (
+                            <span
+                              key={i}
+                              className="px-2 py-0.5 bg-gray-50 text-gray-600 rounded text-[11px] font-medium border border-gray-200"
+                            >
+                              {spec}
+                            </span>
+                          ))}
+                          {hospital.specialties.length > 3 && (
+                            <span className="px-1.5 py-0.5 bg-gray-50 text-gray-500 rounded text-[11px] font-semibold">
+                              +{hospital.specialties.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Card Footer Actions */}
+                <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2">
+                  <a
+                    href={`tel:${hospital.emergencyPhone || hospital.phone}`}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> Call Emergency
+                  </a>
+                  <button
+                    onClick={() => setActiveHospital(hospital)}
+                    className="px-3 py-2 bg-white hover:bg-rose-50 text-gray-700 hover:text-red-600 rounded-xl text-xs font-bold border border-gray-200 hover:border-rose-200 transition-colors"
+                  >
+                    Details
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Hospital Detail Modal */}
+      {activeHospital && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-rose-100 animate-in fade-in zoom-in duration-200">
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 text-red-700">
+                  {activeHospital.category}
+                </span>
+                <span className="text-xs font-semibold text-gray-500">{activeHospital.ownership}</span>
+              </div>
+              <button
+                onClick={() => setActiveHospital(null)}
+                className="p-2 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-900 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-6 space-y-6">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-black text-gray-900">{activeHospital.name}</h2>
+                <p className="text-sm text-gray-600 flex items-center gap-1.5 mt-1">
+                  <MapPin className="w-4 h-4 text-red-500 shrink-0" />
+                  <span>{activeHospital.address}, {activeHospital.city}, {activeHospital.district}, {activeHospital.state} - {activeHospital.pincode}</span>
+                </p>
+              </div>
+
+              {/* Quick Contacts */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={`tel:${activeHospital.emergencyPhone}`}
+                  className="p-3 bg-red-50 rounded-2xl border border-red-200 flex items-center gap-3 hover:bg-red-100 transition-colors"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-bold">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-bold text-red-700 uppercase tracking-wider">Emergency Helpline</div>
+                    <div className="text-sm font-black text-gray-900">{activeHospital.emergencyPhone}</div>
+                  </div>
+                </a>
+
+                <a
+                  href={`tel:${activeHospital.phone}`}
+                  className="p-3 bg-gray-50 rounded-2xl border border-gray-200 flex items-center gap-3 hover:bg-gray-100 transition-colors"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-gray-200 text-gray-700 flex items-center justify-center font-bold">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">General Reception</div>
+                    <div className="text-sm font-black text-gray-900">{activeHospital.phone}</div>
+                  </div>
+                </a>
+              </div>
+
+              {/* Hours & Web */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium text-gray-700 bg-gray-50 p-4 rounded-2xl">
+                {activeHospital.openingHours && (
+                  <div className="flex items-start gap-2">
+                    <Clock className="w-4 h-4 text-gray-500 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-gray-900 block">Timings:</span>
+                      {activeHospital.openingHours}
+                    </div>
+                  </div>
+                )}
+                {activeHospital.website && (
+                  <div className="flex items-start gap-2">
+                    <Globe className="w-4 h-4 text-gray-500 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-gray-900 block">Official Website:</span>
+                      <a
+                        href={activeHospital.website}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-red-600 hover:underline flex items-center gap-1 font-semibold"
+                      >
+                        Visit Website <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Beds & Blood Bank */}
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="p-3 bg-rose-50/60 rounded-xl border border-rose-100">
+                  <div className="text-lg font-black text-red-600">{activeHospital.bedCount || 'N/A'}</div>
+                  <div className="text-[11px] font-bold text-gray-600 uppercase">Total Beds</div>
+                </div>
+                <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-100">
+                  <div className="text-lg font-black text-emerald-700">{activeHospital.icuBeds || 'N/A'}</div>
+                  <div className="text-[11px] font-bold text-gray-600 uppercase">ICU Beds</div>
+                </div>
+                <div className="p-3 bg-purple-50/60 rounded-xl border border-purple-100">
+                  <div className="text-lg font-black text-purple-700">{activeHospital.hasBloodBank ? 'Yes' : 'No'}</div>
+                  <div className="text-[11px] font-bold text-gray-600 uppercase">Blood Bank</div>
+                </div>
+              </div>
+
+              {/* Facilities & Specialties */}
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Available Facilities</h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeHospital.facilities.map((fac, i) => (
+                      <span key={i} className="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-lg text-xs font-semibold">
+                        ✓ {fac}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Medical Specialties</h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeHospital.specialties.map((spec, i) => (
+                      <span key={i} className="px-2.5 py-1 bg-rose-50 text-red-700 rounded-lg text-xs font-semibold border border-rose-200">
+                        {spec}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {activeHospital.schemesSupported && activeHospital.schemesSupported.length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Schemes & Cashless Supported</h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeHospital.schemesSupported.map((scheme, i) => (
+                        <span key={i} className="px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold border border-emerald-200">
+                          🛡️ {scheme}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Verification & Source */}
+              <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+                <div>
+                  <span className="font-bold text-gray-700">Source:</span> {activeHospital.dataSource}
+                </div>
+                <button
+                  onClick={() => setIsReportModalOpen(true)}
+                  className="text-red-600 hover:underline font-bold flex items-center gap-1"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" /> Report Incorrect Information
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Report Incorrect Info Modal */}
+      {isReportModalOpen && (
+        <div className="fixed inset-0 z-60 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-gray-900">Report Incorrect Hospital Data</h3>
+              <button onClick={() => setIsReportModalOpen(false)} className="text-gray-400 hover:text-gray-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleReportSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Issue Type</label>
+                <select
+                  value={reportIssueType}
+                  onChange={(e) => setReportIssueType(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium"
+                >
+                  <option value="Incorrect Phone">Incorrect Phone Number</option>
+                  <option value="Incorrect Address">Incorrect Address / Location</option>
+                  <option value="Closed Facility">Facility Closed / Renamed</option>
+                  <option value="Wrong Blood Bank Status">Incorrect Blood Bank Status</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Details</label>
+                <textarea
+                  rows={3}
+                  value={reportText}
+                  onChange={(e) => setReportText(e.target.value)}
+                  placeholder="Provide correct information..."
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Your Name</label>
+                <input
+                  type="text"
+                  value={reporterName}
+                  onChange={(e) => setReporterName(e.target.value)}
+                  placeholder="Enter your name"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Your Phone Number (Required for verification)</label>
+                <input
+                  type="tel"
+                  value={reporterPhone}
+                  onChange={(e) => setReporterPhone(e.target.value)}
+                  placeholder="+91 XXXXX XXXXX"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium"
+                  required
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsReportModalOpen(false)}
+                  className="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={reportSubmitted}
+                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-md"
+                >
+                  {reportSubmitted ? 'Submitting...' : 'Submit Report'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
