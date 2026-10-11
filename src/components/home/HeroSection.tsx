@@ -33,11 +33,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
   };
 
   return (
-    <div className="relative bg-[#0d0404] text-white overflow-hidden pb-16">
+    <div className="relative bg-white text-slate-900 overflow-hidden pb-16">
       
       {/* Background ambient lighting and soft radial glow */}
-      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-red-600/15 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute top-1/3 left-0 w-[450px] h-[450px] bg-rose-900/15 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-red-100/40 rounded-full blur-[140px] pointer-events-none"></div>
+      <div className="absolute top-1/3 left-0 w-[450px] h-[450px] bg-rose-50/60 rounded-full blur-[120px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-16 pb-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -46,22 +46,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
           <div className="lg:col-span-7 flex flex-col items-start">
             
             {/* Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-950/80 border border-red-800/50 text-red-400 text-xs font-bold tracking-wide mb-6 shadow-sm">
-              <Droplet size={14} className="fill-current text-red-500" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-red-600 text-xs font-bold tracking-wide mb-6 shadow-xs">
+              <Droplet size={14} className="fill-current text-red-600" />
               <span>Blood Donor Finder</span>
             </div>
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] mb-5">
-              <span>Every Drop Counts.</span>
+              <span className="text-slate-900">Every Drop Counts.</span>
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-500 to-red-600 drop-shadow-sm">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-600 to-crimson-700 drop-shadow-xs">
                 Every Life Matters.
               </span>
             </h1>
 
             {/* Supporting Copy */}
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8 font-normal">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8 font-normal">
               Connect with verified blood donors, find compatible blood groups, and help save lives when every second matters.
             </p>
 
@@ -69,7 +69,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
             <div className="flex flex-wrap items-center gap-4 mb-10 w-full sm:w-auto">
               <button
                 onClick={() => onNavigate('find-donors')}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-lg shadow-red-600/40 hover:shadow-red-600/60 hover:-translate-y-0.5 transition-all active:scale-95 group"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md shadow-red-600/30 hover:shadow-lg hover:shadow-red-600/40 hover:-translate-y-0.5 transition-all active:scale-95 group"
               >
                 <Search size={16} />
                 <span>Find Blood Donors</span>
@@ -78,9 +78,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
 
               <button
                 onClick={() => onNavigate('register-donor')}
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-black/60 hover:bg-black/90 text-white font-extrabold text-sm border border-slate-700 hover:border-red-500 transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-sm border border-slate-200 hover:border-red-400 shadow-xs hover:shadow-sm transition-all active:scale-95"
               >
-                <UserPlus size={16} className="text-red-400" />
+                <UserPlus size={16} className="text-red-600" />
                 <span>Become a Donor</span>
               </button>
             </div>
@@ -88,13 +88,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
             {/* Social Proof Row */}
             <div className="flex items-center gap-3 select-none">
               <div className="flex -space-x-2">
-                <img className="w-8 h-8 rounded-full border-2 border-[#0d0404] object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
-                <img className="w-8 h-8 rounded-full border-2 border-[#0d0404] object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
-                <img className="w-8 h-8 rounded-full border-2 border-[#0d0404] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
-                <img className="w-8 h-8 rounded-full border-2 border-[#0d0404] object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
+                <img className="w-8 h-8 rounded-full border-2 border-white ring-1 ring-slate-200 object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
+                <img className="w-8 h-8 rounded-full border-2 border-white ring-1 ring-slate-200 object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
+                <img className="w-8 h-8 rounded-full border-2 border-white ring-1 ring-slate-200 object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
+                <img className="w-8 h-8 rounded-full border-2 border-white ring-1 ring-slate-200 object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80" alt="Donor avatar" />
               </div>
-              <span className="text-xs font-medium text-slate-400">
-                Join a community of <strong className="text-white font-bold">5,000+</strong> life savers
+              <span className="text-xs font-medium text-slate-500">
+                Join a community of <strong className="text-slate-900 font-bold">5,000+</strong> life savers
               </span>
             </div>
 
@@ -105,13 +105,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
             <div className="relative w-full max-w-md">
               
               {/* Hands & Droplet Composition Card */}
-              <div className="relative rounded-3xl overflow-hidden aspect-square border border-red-950/60 bg-gradient-to-b from-[#220707] to-[#120303] shadow-2xl flex items-center justify-center group">
+              <div className="relative rounded-3xl overflow-hidden aspect-square border border-slate-200/90 bg-gradient-to-b from-rose-50/80 via-white to-slate-100/60 shadow-xl flex items-center justify-center group">
                 
                 {/* Hands photo background */}
                 <img
                   src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80"
                   alt="Care and medical support"
-                  className="w-full h-full object-cover opacity-20 filter contrast-125"
+                  className="w-full h-full object-cover opacity-30 filter contrast-110 mix-blend-multiply"
                 />
 
                 {/* Central Ultra-Realistic 3D Glowing Droplet with ECG Heart */}
@@ -119,11 +119,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
                   <div className="relative flex items-center justify-center">
                     
                     {/* Pulsing Outer Glow */}
-                    <div className="absolute w-44 h-44 rounded-full bg-red-600/30 blur-2xl animate-pulse"></div>
-                    <div className="absolute w-36 h-36 rounded-full bg-rose-500/20 blur-xl"></div>
+                    <div className="absolute w-44 h-44 rounded-full bg-red-500/20 blur-2xl animate-pulse"></div>
+                    <div className="absolute w-36 h-36 rounded-full bg-rose-500/15 blur-xl"></div>
 
                     {/* Realistic Glossy 3D Blood Droplet */}
-                    <div className="relative w-32 h-40 sm:w-36 sm:h-44 flex items-center justify-center filter drop-shadow-[0_15px_30px_rgba(220,38,38,0.7)] transition-transform hover:scale-105 duration-300">
+                    <div className="relative w-32 h-40 sm:w-36 sm:h-44 flex items-center justify-center filter drop-shadow-[0_15px_30px_rgba(220,38,38,0.5)] transition-transform hover:scale-105 duration-300">
                       <svg className="w-full h-full" viewBox="0 0 100 125" fill="none">
                         <defs>
                           <radialGradient id="dropletGradient" cx="35%" cy="30%" r="70%">
@@ -171,20 +171,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
                   </div>
                 </div>
 
-                {/* 3 Floating Glassmorphic Info Cards (matching reference image) */}
+                {/* 3 Floating Glassmorphic Info Cards (White Clean Healthcare Style) */}
                 
                 {/* Top Card: Any Blood Group Available */}
                 <div 
                   onClick={() => onNavigate('find-donors')}
-                  className="absolute top-5 right-4 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 shadow-xl cursor-pointer hover:border-red-500/60 transition-all hover:scale-105"
+                  className="absolute top-5 right-4 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg cursor-pointer hover:border-red-400 hover:shadow-xl transition-all hover:scale-105"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
                     <Droplet size={16} className="fill-current" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-white leading-tight">Any Blood Group</h4>
-                    <p className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <h4 className="text-xs font-bold text-slate-900 leading-tight">Any Blood Group</h4>
+                    <p className="text-[10px] text-emerald-600 flex items-center gap-1 font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       Verified Donors
                     </p>
                   </div>
@@ -193,28 +193,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
                 {/* Middle Card: Nearby Blood Banks */}
                 <div 
                   onClick={() => onNavigate('hospitals')}
-                  className="absolute top-1/2 -translate-y-1/2 right-3 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 shadow-xl cursor-pointer hover:border-red-500/60 transition-all hover:scale-105"
+                  className="absolute top-1/2 -translate-y-1/2 right-3 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg cursor-pointer hover:border-red-400 hover:shadow-xl transition-all hover:scale-105"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
                     <MapPin size={16} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-white leading-tight">Nearby Blood Banks</h4>
-                    <p className="text-[10px] text-slate-400">Find centres near you</p>
+                    <h4 className="text-xs font-bold text-slate-900 leading-tight">Nearby Blood Banks</h4>
+                    <p className="text-[10px] text-slate-500 font-medium">Find centres near you</p>
                   </div>
                 </div>
 
                 {/* Bottom Card: Emergency Requests */}
                 <div 
                   onClick={() => onNavigate('emergency')}
-                  className="absolute bottom-5 right-4 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 shadow-xl cursor-pointer hover:border-red-500/60 transition-all hover:scale-105"
+                  className="absolute bottom-5 right-4 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg cursor-pointer hover:border-red-400 hover:shadow-xl transition-all hover:scale-105"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0 animate-pulse">
+                  <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 animate-pulse">
                     <Siren size={16} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-white leading-tight">Emergency Requests</h4>
-                    <p className="text-[10px] text-rose-300">Get help, save lives</p>
+                    <h4 className="text-xs font-bold text-slate-900 leading-tight">Emergency Requests</h4>
+                    <p className="text-[10px] text-red-600 font-semibold">Get help, save lives</p>
                   </div>
                 </div>
 
