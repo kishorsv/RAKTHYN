@@ -21,6 +21,8 @@ import {
   Navigation,
   FileText,
   AlertTriangle,
+  Compass,
+  Crosshair,
 } from 'lucide-react';
 import { Hospital, HospitalCategory, HospitalFacility, HospitalSpecialty } from '../types';
 import { INITIAL_HOSPITALS_DATABASE } from '../data/indiaHospitalsData';
@@ -28,12 +30,14 @@ import { INDIAN_STATES_AND_UTS } from '../data/indiaGeographicData';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { MapView } from '../components/MapView';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface HospitalsPageProps {
   onNavigate: (page: string, params?: any) => void;
 }
 
 export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
   const [hospitals, setHospitals] = useState<Hospital[]>(INITIAL_HOSPITALS_DATABASE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +50,14 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
   const [bloodBankOnly, setBloodBankOnly] = useState(false);
   const [emergency24x7Only, setEmergency24x7Only] = useState(false);
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>('ALL');
+
+  // Nearby Hospital Finder state
+  const [isNearbyMode, setIsNearbyMode] = useState(false);
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [nearbyError, setNearbyError] = useState<string | null>(null);
+  const [searchRadiusKm, setSearchRadiusKm] = useState<number>(20);
+  const [manualLocationInput, setManualLocationInput] = useState<string>('');
 
   // Selected hospital for detail modal
   const [activeHospital, setActiveHospital] = useState<Hospital | null>(null);
@@ -99,10 +111,80 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
     setSelectedDistrict('ALL');
   }, [selectedState]);
 
-  // Filtered hospitals
+  // Haversine distance calculator in KM
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const handleFindNearbyGPS = () => {
+    if (!navigator.geolocation) {
+      setNearbyError(t('gps_unavailable'));
+      return;
+    }
+    setNearbyLoading(true);
+    setNearbyError(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserCoords({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+        setIsNearbyMode(true);
+        setNearbyLoading(false);
+      },
+      (err) => {
+        console.warn('Geolocation error:', err);
+        setNearbyLoading(false);
+        setNearbyError(t('gps_permission_denied'));
+      },
+      { timeout: 10000, enableHighAccuracy: true }
+    );
+  };
+
+  const handleManualLocationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manualLocationInput.trim()) return;
+    setNearbyLoading(true);
+    setNearbyError(null);
+
+    const cityCoordsMap: Record<string, { lat: number; lng: number }> = {
+      delhi: { lat: 28.6139, lng: 77.209 },
+      mumbai: { lat: 19.076, lng: 72.8777 },
+      bengaluru: { lat: 12.9716, lng: 77.5946 },
+      hyderabad: { lat: 17.385, lng: 78.4867 },
+      chennai: { lat: 13.0827, lng: 80.2707 },
+      kolkata: { lat: 22.5726, lng: 88.3639 },
+      pune: { lat: 18.5204, lng: 73.8567 },
+      ahmedabad: { lat: 23.0225, lng: 72.5714 },
+      jaipur: { lat: 26.9124, lng: 75.7873 },
+    };
+
+    const queryKey = manualLocationInput.trim().toLowerCase();
+    let foundCoords = { lat: 28.6139, lng: 77.209 };
+    for (const [key, coords] of Object.entries(cityCoordsMap)) {
+      if (queryKey.includes(key)) {
+        foundCoords = coords;
+        break;
+      }
+    }
+
+    setTimeout(() => {
+      setUserCoords(foundCoords);
+      setIsNearbyMode(true);
+      setNearbyLoading(false);
+    }, 500);
+  };
+
+  // Filtered hospitals with distance calculation if in nearby mode
   const filteredHospitals = useMemo(() => {
-    return hospitals.filter((h) => {
-      // Search query (name, city, pincode, address, ds)
+    let list = hospitals.filter((h) => {
       if (searchQuery.trim().length > 0) {
         const q = searchQuery.toLowerCase();
         const matchName = h.name.toLowerCase().includes(q);
@@ -116,39 +198,45 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
         }
       }
 
-      // State filter
       if (selectedState !== 'ALL' && h.state !== selectedState) {
         return false;
       }
 
-      // District filter
       if (selectedDistrict !== 'ALL' && h.district !== selectedDistrict) {
         return false;
       }
 
-      // Category filter
       if (selectedCategory !== 'ALL' && h.category !== selectedCategory) {
         return false;
       }
 
-      // Blood bank filter
       if (bloodBankOnly && !h.hasBloodBank) {
         return false;
       }
 
-      // 24x7 Emergency filter
       if (emergency24x7Only && !h.emergency24x7) {
         return false;
       }
 
-      // Specialty filter
       if (selectedSpecialty !== 'ALL' && !h.specialties.includes(selectedSpecialty as any)) {
         return false;
       }
 
       return true;
     });
-  }, [hospitals, searchQuery, selectedState, selectedDistrict, selectedCategory, bloodBankOnly, emergency24x7Only, selectedSpecialty]);
+
+    if (isNearbyMode && userCoords) {
+      const withDist = list.map((h) => ({
+        ...h,
+        distanceKm: calculateDistance(userCoords.lat, userCoords.lng, h.latitude, h.longitude),
+      }));
+      const filteredByRadius = withDist.filter((h) => h.distanceKm <= searchRadiusKm);
+      filteredByRadius.sort((a, b) => a.distanceKm - b.distanceKm);
+      return filteredByRadius;
+    }
+
+    return list;
+  }, [hospitals, searchQuery, selectedState, selectedDistrict, selectedCategory, bloodBankOnly, emergency24x7Only, selectedSpecialty, isNearbyMode, userCoords, searchRadiusKm]);
 
   const handleReportSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,6 +283,88 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+
+      {/* Nearby Hospital Finder Quick Action Bar */}
+      <div className="max-w-7xl mx-auto bg-zinc-900 text-white rounded-2xl p-4 sm:p-6 shadow-lg border border-zinc-800 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-red-600/20 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+            <Compass className="w-6 h-6 animate-pulse" />
+          </div>
+          <div>
+            <h3 className="text-base font-black tracking-tight">{t('find_nearby_hospitals')}</h3>
+            <p className="text-xs text-zinc-400">
+              {isNearbyMode 
+                ? `Showing hospitals within ${searchRadiusKm} km of your location (${filteredHospitals.length} found)`
+                : 'Instantly detect your GPS location or search by city & radius to find nearest emergency care.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          {isNearbyMode ? (
+            <button
+              onClick={() => {
+                setIsNearbyMode(false);
+                setUserCoords(null);
+              }}
+              className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition-colors border border-zinc-700"
+            >
+              Exit Nearby Mode
+            </button>
+          ) : (
+            <button
+              onClick={handleFindNearbyGPS}
+              disabled={nearbyLoading}
+              className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50"
+            >
+              <Crosshair className="w-4 h-4" />
+              <span>{nearbyLoading ? t('detecting_location') : t('find_nearby_hospitals')}</span>
+            </button>
+          )}
+
+          {/* Radius selector */}
+          {isNearbyMode && (
+            <select
+              value={searchRadiusKm}
+              onChange={(e) => setSearchRadiusKm(Number(e.target.value))}
+              className="bg-zinc-800 text-white border border-zinc-700 px-3 py-2.5 rounded-xl text-xs font-semibold outline-none"
+            >
+              <option value={5}>Radius: 5 km</option>
+              <option value={10}>Radius: 10 km</option>
+              <option value={20}>Radius: 20 km</option>
+              <option value={50}>Radius: 50 km</option>
+            </select>
+          )}
+
+          {/* Manual location fallback form */}
+          <form onSubmit={handleManualLocationSubmit} className="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              type="text"
+              value={manualLocationInput}
+              onChange={(e) => setManualLocationInput(e.target.value)}
+              placeholder={t('manual_location_placeholder')}
+              className="bg-zinc-800 text-white placeholder-zinc-500 border border-zinc-700 px-3 py-2.5 rounded-xl text-xs outline-none w-full sm:w-48"
+            />
+            <button
+              type="submit"
+              disabled={nearbyLoading}
+              className="px-3 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold border border-zinc-700 shrink-0"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {nearbyError && (
+        <div className="max-w-7xl mx-auto bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-2xl text-xs font-medium flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>{nearbyError}</span>
+          </div>
+          <button onClick={() => setNearbyError(null)} className="font-bold hover:underline">Dismiss</button>
+        </div>
+      )}
 
       {/* Main Search and Filters Bar */}
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-md border border-rose-100 p-4 sm:p-6 space-y-4">
@@ -447,6 +617,8 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                   onSelectHospital={setSelectedMapHospital}
                   selectedState={selectedState}
                   selectedDistrict={selectedDistrict}
+                  userCoords={userCoords}
+                  searchRadiusKm={searchRadiusKm}
                 />
               </div>
             </div>
@@ -465,11 +637,18 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                       <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-50 text-red-700 border border-rose-200">
                         {hospital.category}
                       </span>
-                      {hospital.verificationStatus === 'Verified' && (
-                        <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                          <ShieldCheck className="w-3.5 h-3.5" /> Verified
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {isNearbyMode && (hospital as any).distanceKm !== undefined && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                            <Navigation className="w-3 h-3" /> {(hospital as any).distanceKm.toFixed(1)} km
+                          </span>
+                        )}
+                        {hospital.verificationStatus === 'Verified' && (
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            <ShieldCheck className="w-3.5 h-3.5" /> Verified
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <h3 className="text-base font-black text-gray-900 group-hover:text-red-600 transition-colors line-clamp-2">
@@ -533,13 +712,21 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
                 <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2">
                   <a
                     href={`tel:${hospital.emergencyPhone || hospital.phone}`}
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                    className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
                   >
-                    <Phone className="w-3.5 h-3.5" /> Call Emergency
+                    <Phone className="w-3.5 h-3.5" /> Call
+                  </a>
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${hospital.latitude},${hospital.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 px-2.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                  >
+                    <Navigation className="w-3.5 h-3.5" /> {t('get_directions')}
                   </a>
                   <button
                     onClick={() => setActiveHospital(hospital)}
-                    className="px-3 py-2 bg-white hover:bg-rose-50 text-gray-700 hover:text-red-600 rounded-xl text-xs font-bold border border-gray-200 hover:border-rose-200 transition-colors"
+                    className="px-2.5 py-2 bg-white hover:bg-rose-50 text-gray-700 hover:text-red-600 rounded-xl text-xs font-bold border border-gray-200 hover:border-rose-200 transition-colors"
                   >
                     Details
                   </button>
