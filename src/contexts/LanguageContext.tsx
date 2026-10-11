@@ -1,0 +1,375 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+
+export interface LanguageOption {
+  code: string;
+  name: string;
+  nativeName: string;
+  dir?: 'ltr' | 'rtl';
+  priority: number; // 1: Priority 1 Indian, 2: Priority 2 Indian, 3: International
+}
+
+export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+  // Priority 1 — Indian languages
+  { code: 'en', name: 'English', nativeName: 'English', dir: 'ltr', priority: 1 },
+  { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ', dir: 'ltr', priority: 1 },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', dir: 'ltr', priority: 1 },
+  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', dir: 'ltr', priority: 1 },
+  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்', dir: 'ltr', priority: 1 },
+  { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', dir: 'ltr', priority: 1 },
+  { code: 'mr', name: 'Marathi', nativeName: 'मराठी', dir: 'ltr', priority: 1 },
+  { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', dir: 'ltr', priority: 1 },
+  { code: 'gu', name: 'Gujarati', nativeName: 'ગુજરાતી', dir: 'ltr', priority: 1 },
+  { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', dir: 'ltr', priority: 1 },
+  { code: 'or', name: 'Odia', nativeName: 'ଓଡ଼ିଆ', dir: 'ltr', priority: 1 },
+  { code: 'as', name: 'Assamese', nativeName: 'অসমীয়া', dir: 'ltr', priority: 1 },
+  { code: 'ur', name: 'Urdu', nativeName: 'اردو', dir: 'rtl', priority: 1 },
+  { code: 'sa', name: 'Sanskrit', nativeName: 'संस्कृतम्', dir: 'ltr', priority: 1 },
+
+  // Priority 2 — Additional Indian languages
+  { code: 'kok', name: 'Konkani', nativeName: 'कोंकणी', dir: 'ltr', priority: 2 },
+  { code: 'mai', name: 'Maithili', nativeName: 'मैथिली', dir: 'ltr', priority: 2 },
+  { code: 'ks', name: 'Kashmiri', nativeName: 'कॉशुर', dir: 'rtl', priority: 2 },
+  { code: 'ne', name: 'Nepali', nativeName: 'नेपाली', dir: 'ltr', priority: 2 },
+  { code: 'sd', name: 'Sindhi', nativeName: 'سنڌي', dir: 'rtl', priority: 2 },
+  { code: 'doi', name: 'Dogri', nativeName: 'डोगरी', dir: 'ltr', priority: 2 },
+  { code: 'brx', name: 'Bodo', nativeName: 'बड़ो', dir: 'ltr', priority: 2 },
+  { code: 'sat', name: 'Santali', nativeName: 'संथाली', dir: 'ltr', priority: 2 },
+  { code: 'mni', name: 'Manipuri', nativeName: 'মৈতৈলোন্', dir: 'ltr', priority: 2 },
+
+  // Priority 3 — International languages
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl', priority: 3 },
+  { code: 'fr', name: 'French', nativeName: 'Français', dir: 'ltr', priority: 3 },
+  { code: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr', priority: 3 },
+  { code: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr', priority: 3 },
+  { code: 'zh', name: 'Chinese (Simplified)', nativeName: '简体中文', dir: 'ltr', priority: 3 },
+];
+
+// Core UI translation dictionaries
+const TRANSLATIONS: Record<string, Record<string, string>> = {
+  en: {
+    app_title: 'RAKTHYN',
+    tagline: 'India-Wide Smart Healthcare & Blood Donation Ecosystem',
+    nav_home: 'Home',
+    nav_hospitals: 'Hospitals',
+    nav_donors: 'Find Donors',
+    nav_blood_banks: 'Blood Banks',
+    nav_emergency: 'Emergency',
+    nav_ai: 'AI Navigator',
+    nav_admin: 'Admin',
+    btn_search: 'Search',
+    btn_donate: 'Donate Blood',
+    btn_request: 'Emergency Request',
+    btn_compare: 'Compare Hospitals',
+    btn_call: 'Call Now',
+    btn_directions: 'Directions',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'State / UT',
+    label_district: 'District',
+    label_city: 'City',
+    label_blood_group: 'Blood Group',
+    label_availability: 'Availability',
+    label_verified: 'Verified',
+  },
+  kn: {
+    app_title: 'ರಕ್ತೈನ್ (RAKTHYN)',
+    tagline: 'ಭಾರತಾದ್ಯಂತ ಸ್ಮಾರ್ಟ್ ಆರೋಗ್ಯ ಮತ್ತು ರಕ್ತದಾನ ವ್ಯವಸ್ಥೆ',
+    nav_home: 'ಮುಖಪುಟ',
+    nav_hospitals: 'ಆಸ್ಪತ್ರೆಗಳು',
+    nav_donors: 'ದಾನಿಗಳನ್ನು ಹುಡುಕಿ',
+    nav_blood_banks: 'ರಕ್ತ ನಿಧಿಗಳು',
+    nav_emergency: 'ತುರ್ತು',
+    nav_ai: 'AI ನ್ಯಾವಿಗೇಟರ್',
+    nav_admin: 'ನಿರ್ವಹಣೆ',
+    btn_search: 'ಹುಡುಕಿ',
+    btn_donate: 'ರಕ್ತದಾನ ಮಾಡಿ',
+    btn_request: 'ತುರ್ತು ವಿನಂತಿ',
+    btn_compare: 'ಆಸ್ಪತ್ರೆಗಳನ್ನು ಹೋಲಿಸಿ',
+    btn_call: 'ಕರೆ ಮಾಡಿ',
+    btn_directions: 'ದಾರಿಗಳು',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'ರಾಜ್ಯ',
+    label_district: 'ಜಿಲ್ಲೆ',
+    label_city: 'ನಗರ',
+    label_blood_group: 'ರಕ್ತದ ಗುಂಪು',
+    label_availability: 'ಲಭ್ಯತೆ',
+    label_verified: 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ',
+  },
+  hi: {
+    app_title: 'रक्तराइन (RAKTHYN)',
+    tagline: 'अखिल भारतीय स्मार्ट स्वास्थ्य और रक्तदान पारिस्थितिकी तंत्र',
+    nav_home: 'होम',
+    nav_hospitals: 'अस्पताल',
+    nav_donors: 'रक्तदाता खोजें',
+    nav_blood_banks: 'ब्लड बैंक',
+    nav_emergency: 'आपातकाल',
+    nav_ai: 'AI नेविगेटर',
+    nav_admin: 'एडमिन',
+    btn_search: 'खोजें',
+    btn_donate: 'रक्तदान करें',
+    btn_request: 'आपातकालीन अनुरोध',
+    btn_compare: 'अस्पतालों की तुलना करें',
+    btn_call: 'कॉल करें',
+    btn_directions: 'दिशा-निर्देश',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'राज्य',
+    label_district: 'जिला',
+    label_city: 'शहर',
+    label_blood_group: 'ब्लड ग्रुप',
+    label_availability: 'उपलब्धता',
+    label_verified: 'सत्यापित',
+  },
+  te: {
+    app_title: 'రక్తైన్ (RAKTHYN)',
+    tagline: 'భారతదేశ వ్యాప్త స్మార్ట్ ఆరోగ్య మరియు రక్తదాన వేదిక',
+    nav_home: 'హోమ్',
+    nav_hospitals: 'ఆసుపత్రులు',
+    nav_donors: 'దాతలను కనుగొనండి',
+    nav_blood_banks: 'బ్లడ్ బ్యాంకులు',
+    nav_emergency: 'అత్యవసర',
+    nav_ai: 'AI నావిగేటర్',
+    nav_admin: 'నిర్వాహక',
+    btn_search: 'వెతుకు',
+    btn_donate: 'రక్తదానం చేయండి',
+    btn_request: 'అత్యవసర అభ్యర్థన',
+    btn_compare: 'ఆసుపత్రులను పోల్చండి',
+    btn_call: 'కాల్ చేయండి',
+    btn_directions: 'దిశలు',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'రాష్ట్రం',
+    label_district: 'జిల్లా',
+    label_city: 'నగరం',
+    label_blood_group: 'రక్త సమూహం',
+    label_availability: 'అందుబాటులో ఉంది',
+    label_verified: 'ధృవీకరించబడింది',
+  },
+  ta: {
+    app_title: 'ரக்தைன் (RAKTHYN)',
+    tagline: 'இந்தியா முழுவதிலும் உள்ள ஸ்மார்ட் சுகாதாரம் மற்றும் இரத்த தான தளம்',
+    nav_home: 'முகப்பு',
+    nav_hospitals: 'மருத்துவமனைகள்',
+    nav_donors: 'நன்கொடையாளர்களைத் தேடு',
+    nav_blood_banks: 'இரத்த வங்கிகள்',
+    nav_emergency: 'அவசரம்',
+    nav_ai: 'AI மார்கட்டி',
+    nav_admin: 'நிர்வாகம்',
+    btn_search: 'தேடு',
+    btn_donate: 'இரத்தம் வழங்கு',
+    btn_request: 'அவசர கோரிக்கை',
+    btn_compare: 'மருத்துவமனைகளை ஒப்பிடு',
+    btn_call: 'அழை',
+    btn_directions: 'வழிகள்',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'மாநிலம்',
+    label_district: 'மாவட்டம்',
+    label_city: 'நகரம்',
+    label_blood_group: 'இரத்த குழு',
+    label_availability: 'கிடைக்கும் நிலை',
+    label_verified: 'சரிபார்க்கப்பட்டது',
+  },
+  ar: {
+    app_title: 'راكتين (RAKTHYN)',
+    tagline: 'نظام الرعاية الصحية والتبرع بالدم الذكي في جميع أنحاء الهند',
+    nav_home: 'الرئيسية',
+    nav_hospitals: 'المستشفيات',
+    nav_donors: 'البحث عن متبرعين',
+    nav_blood_banks: 'بنوك الدم',
+    nav_emergency: 'طوارئ',
+    nav_ai: 'مساعد الذكاء الاصطناعي',
+    nav_admin: 'الإدارة',
+    btn_search: 'بحث',
+    btn_donate: 'تبرع بالدم',
+    btn_request: 'طلب طوارئ',
+    btn_compare: 'مقارنة المستشفيات',
+    btn_call: 'اتصل الان',
+    btn_directions: 'الاتجاهات',
+    btn_whatsapp: 'واتساب',
+    label_state: 'الولاية',
+    label_district: 'المقاطعة',
+    label_city: 'المدينة',
+    label_blood_group: 'فصيلة الدم',
+    label_availability: 'التوفر',
+    label_verified: 'مُتحقق منه',
+  },
+  fr: {
+    app_title: 'RAKTHYN',
+    tagline: 'Écosystème intelligent de santé et de don de sang en Inde',
+    nav_home: 'Accueil',
+    nav_hospitals: 'Hôpitaux',
+    nav_donors: 'Trouver des donneurs',
+    nav_blood_banks: 'Banques de sang',
+    nav_emergency: 'Urgence',
+    nav_ai: 'Navigateur IA',
+    nav_admin: 'Admin',
+    btn_search: 'Rechercher',
+    btn_donate: 'Donner du sang',
+    btn_request: "Demande d'urgence",
+    btn_compare: 'Comparer les hôpitaux',
+    btn_call: 'Appeler',
+    btn_directions: 'Itinéraire',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'État',
+    label_district: 'District',
+    label_city: 'Ville',
+    label_blood_group: 'Groupe sanguin',
+    label_availability: 'Disponibilité',
+    label_verified: 'Vérifié',
+  },
+  es: {
+    app_title: 'RAKTHYN',
+    tagline: 'Ecosistema inteligente de salud y donación de sangre en India',
+    nav_home: 'Inicio',
+    nav_hospitals: 'Hospitales',
+    nav_donors: 'Buscar donantes',
+    nav_blood_banks: 'Bancos de sangre',
+    nav_emergency: 'Emergencia',
+    nav_ai: 'Navegador IA',
+    nav_admin: 'Admin',
+    btn_search: 'Buscar',
+    btn_donate: 'Donar sangre',
+    btn_request: 'Solicitud de emergencia',
+    btn_compare: 'Comparar hospitales',
+    btn_call: 'Llamar',
+    btn_directions: 'Indicaciones',
+    btn_whatsapp: 'WhatsApp',
+    label_state: 'Estado',
+    label_district: 'Distrito',
+    label_city: 'Ciudad',
+    label_blood_group: 'Grupo sanguíneo',
+    label_availability: 'Disponibilidad',
+    label_verified: 'Verificado',
+  },
+};
+
+interface LanguageContextType {
+  language: string;
+  setLanguage: (code: string) => void;
+  t: (key: string, fallback?: string) => string;
+  dir: 'ltr' | 'rtl';
+  startVoiceSearch: (onResult: (text: string) => void, onError?: (err: string) => void) => void;
+  speakText: (text: string) => void;
+}
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, profile } = useAuth();
+  const [language, setLanguageState] = useState<string>(() => {
+    // 1. Check local storage
+    const saved = localStorage.getItem('rakthyn_language');
+    if (saved) return saved;
+
+    // 2. Browser language check
+    const browserLang = navigator.language.slice(0, 2);
+    const matched = SUPPORTED_LANGUAGES.find((l) => l.code === browserLang);
+    if (matched) return matched.code;
+
+    return 'en';
+  });
+
+  // Sync with user profile preferredLanguage when profile loads
+  useEffect(() => {
+    if (profile?.preferredLanguage && profile.preferredLanguage !== language) {
+      setLanguageState(profile.preferredLanguage);
+      localStorage.setItem('rakthyn_language', profile.preferredLanguage);
+    }
+  }, [profile?.preferredLanguage]);
+
+  const setLanguage = async (code: string) => {
+    setLanguageState(code);
+    localStorage.setItem('rakthyn_language', code);
+
+    // Update document direction
+    const langObj = SUPPORTED_LANGUAGES.find((l) => l.code === code);
+    const dir = langObj?.dir || 'ltr';
+    document.documentElement.setAttribute('dir', dir);
+    document.documentElement.setAttribute('lang', code);
+
+    // Save to Firestore if user logged in
+    if (user) {
+      try {
+        await updateDoc(doc(db, 'users', user.uid), {
+          preferredLanguage: code,
+          updatedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        console.warn('Failed to save preferred language to Firestore:', err);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const langObj = SUPPORTED_LANGUAGES.find((l) => l.code === language);
+    const dir = langObj?.dir || 'ltr';
+    document.documentElement.setAttribute('dir', dir);
+    document.documentElement.setAttribute('lang', language);
+  }, [language]);
+
+  const t = (key: string, fallback?: string): string => {
+    const dict = TRANSLATIONS[language];
+    if (dict && dict[key]) {
+      return dict[key];
+    }
+    // Fallback to English dictionary
+    const enDict = TRANSLATIONS['en'];
+    if (enDict && enDict[key]) {
+      return enDict[key];
+    }
+    return fallback || key;
+  };
+
+  const startVoiceSearch = (onResult: (text: string) => void, onError?: (err: string) => void) => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      if (onError) onError('Speech recognition is not supported in this browser.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : language === 'te' ? 'te-IN' : language === 'ta' ? 'ta-IN' : language === 'ml' ? 'ml-IN' : language === 'mr' ? 'mr-IN' : language === 'bn' ? 'bn-IN' : language === 'gu' ? 'gu-IN' : language === 'pa' ? 'pa-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event: any) => {
+      const speechText = event.results[0][0].transcript;
+      onResult(speechText);
+    };
+
+    recognition.onerror = (event: any) => {
+      if (onError) onError(event.error || 'Voice recognition error');
+    };
+
+    try {
+      recognition.start();
+    } catch (e: any) {
+      if (onError) onError(e.message || 'Could not start voice recognition');
+    }
+  };
+
+  const speakText = (text: string) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const activeLangObj = SUPPORTED_LANGUAGES.find((l) => l.code === language);
+  const dir = activeLangObj?.dir || 'ltr';
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t, dir, startVoiceSearch, speakText }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+};
+
+export const useLanguage = () => {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
+};

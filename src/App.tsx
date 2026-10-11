@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider } from './contexts/AuthContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -83,29 +84,31 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <div className="min-h-screen flex flex-col bg-slate-50 text-gray-900 font-sans selection:bg-rose-100 selection:text-red-700">
-        <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
+      <LanguageProvider>
+        <div className="min-h-screen flex flex-col bg-slate-50 text-gray-900 font-sans selection:bg-rose-100 selection:text-red-700">
+          <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
-        <main className="flex-1">
-          {renderCurrentPage()}
-        </main>
+          <main className="flex-1">
+            {renderCurrentPage()}
+          </main>
 
-        <Footer onNavigate={handleNavigate} />
+          <Footer onNavigate={handleNavigate} />
 
-        {/* Global Floating AI Assistant Widget */}
-        <FloatingAiWidget currentPage={currentPage} onNavigate={handleNavigate} />
+          {/* Global Floating AI Assistant Widget */}
+          <FloatingAiWidget currentPage={currentPage} onNavigate={handleNavigate} />
 
-        {/* Global Emergency Request Modal accessible from anywhere */}
-        <EmergencyRequestModal
-          isOpen={isEmergencyModalOpen}
-          onClose={() => setIsEmergencyModalOpen(false)}
-          onSuccess={() => {
-            if (currentPage === 'emergency') {
-              // trigger refresh
-            }
-          }}
-        />
-      </div>
+          {/* Global Emergency Request Modal accessible from anywhere */}
+          <EmergencyRequestModal
+            isOpen={isEmergencyModalOpen}
+            onClose={() => setIsEmergencyModalOpen(false)}
+            onSuccess={() => {
+              if (currentPage === 'emergency') {
+                // trigger refresh
+              }
+            }}
+          />
+        </div>
+      </LanguageProvider>
     </AuthProvider>
   );
 }

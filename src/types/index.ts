@@ -8,6 +8,7 @@ export interface UserProfile {
   displayName?: string;
   photoURL?: string;
   role: UserRole;
+  preferredLanguage?: string;
   createdAt: string;
   updatedAt?: string;
 }

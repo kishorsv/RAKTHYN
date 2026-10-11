@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { RakthynLogo } from './RakthynLogo';
 import { RakthynAIIcon } from './RakthynAIIcon';
+import { LanguageSelector } from './LanguageSelector';
 
 const NavAIIcon: React.FC<{ className?: string }> = ({ className }) => (
   <RakthynAIIcon size={18} className={className} />
@@ -104,6 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
 
           {/* Right Action Buttons */}
           <div className="hidden md:flex items-center gap-3">
+            <LanguageSelector />
             {user ? (
               <>
                 {/* Notifications Button */}

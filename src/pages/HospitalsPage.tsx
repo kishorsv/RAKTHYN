@@ -27,6 +27,7 @@ import { INITIAL_HOSPITALS_DATABASE } from '../data/indiaHospitalsData';
 import { INDIAN_STATES_AND_UTS } from '../data/indiaGeographicData';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { MapView } from '../components/MapView';
 
 interface HospitalsPageProps {
   onNavigate: (page: string, params?: any) => void;
@@ -48,6 +49,10 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
 
   // Selected hospital for detail modal
   const [activeHospital, setActiveHospital] = useState<Hospital | null>(null);
+
+  // View mode (grid vs map) & selected map pin
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [selectedMapHospital, setSelectedMapHospital] = useState<Hospital | null>(null);
 
   // Report modal state
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -307,7 +312,37 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* Hospitals Grid */}
+      {/* View Mode Toggle Bar */}
+      <div className="max-w-7xl mx-auto mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-rose-100 shadow-sm">
+        <div className="text-xs font-bold text-gray-700">
+          Showing <span className="text-red-600">{filteredHospitals.length}</span> verified hospitals
+          {selectedDistrict !== 'ALL' && <span className="ml-1 text-gray-500">in {selectedDistrict}, {selectedState}</span>}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+              viewMode === 'grid'
+                ? 'bg-red-600 text-white shadow-sm'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            <Building2 className="w-4 h-4" /> Grid View
+          </button>
+          <button
+            onClick={() => setViewMode('map')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+              viewMode === 'map'
+                ? 'bg-red-600 text-white shadow-sm'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            <MapPin className="w-4 h-4" /> Interactive Map View
+          </button>
+        </div>
+      </div>
+
+      {/* Hospitals Main Content (Grid or Map) */}
       <div className="max-w-7xl mx-auto">
         {loading ? (
           <div className="text-center py-16 space-y-3">
@@ -337,6 +372,84 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
             >
               Reset All Filters
             </button>
+          </div>
+        ) : viewMode === 'map' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Sidebar List of Hospitals for Map */}
+            <div className="lg:col-span-1 bg-white rounded-3xl border border-rose-100 shadow-sm p-4 max-h-[700px] overflow-y-auto space-y-3">
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-wider px-2">
+                Hospitals on Map ({filteredHospitals.length})
+              </div>
+              {filteredHospitals.map((h) => (
+                <div
+                  key={h.id}
+                  onClick={() => setSelectedMapHospital(h)}
+                  className={`p-3 rounded-2xl border cursor-pointer transition-all ${
+                    selectedMapHospital?.id === h.id
+                      ? 'border-red-500 bg-red-50/50 shadow-sm'
+                      : 'border-gray-100 hover:border-rose-200 bg-white'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-xs font-bold text-gray-900 line-clamp-1">{h.name}</div>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-red-600 shrink-0">
+                      {h.category}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-red-500 shrink-0" />
+                    <span className="truncate">{h.city}, {h.district}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-emerald-700">{h.bedCount || '—'} Beds</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveHospital(h);
+                      }}
+                      className="text-red-600 font-bold hover:underline"
+                    >
+                      View Details →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Interactive Google Map Container */}
+            <div className="lg:col-span-2 bg-white rounded-3xl border border-rose-100 shadow-sm overflow-hidden flex flex-col h-[700px]">
+              <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-red-600" />
+                  <span className="text-xs font-bold text-gray-800">
+                    {selectedMapHospital 
+                      ? `Selected Pin: ${selectedMapHospital.name}` 
+                      : selectedDistrict !== 'ALL' 
+                        ? `District View: ${selectedDistrict}, ${selectedState}` 
+                        : selectedState !== 'ALL' 
+                          ? `State View: ${selectedState}` 
+                          : 'India Healthcare & Blood Bank Directory Map'}
+                  </span>
+                </div>
+                {selectedMapHospital && (
+                  <button
+                    onClick={() => setSelectedMapHospital(null)}
+                    className="text-xs font-semibold text-gray-500 hover:text-gray-800 underline"
+                  >
+                    Reset Map Center
+                  </button>
+                )}
+              </div>
+              <div className="flex-1 relative w-full h-full bg-gray-100">
+                <MapView
+                  hospitals={filteredHospitals}
+                  selectedHospital={selectedMapHospital}
+                  onSelectHospital={setSelectedMapHospital}
+                  selectedState={selectedState}
+                  selectedDistrict={selectedDistrict}
+                />
+              </div>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
