@@ -266,6 +266,7 @@ export const App: React.FC = () => {
           <UserDashboard
             onNavigate={handleNavigate}
             myRequests={emergencyRequests}
+            allDonors={donors}
           />
         )}
 
