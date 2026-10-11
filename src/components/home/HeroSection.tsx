@@ -104,120 +104,38 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
           <div className="lg:col-span-5 relative flex items-center justify-center">
             <div className="relative w-full max-w-md">
               
-              {/* Hands & Droplet Composition Card */}
-              <div className="relative rounded-3xl overflow-hidden aspect-square border border-slate-200/90 bg-gradient-to-b from-rose-50/80 via-white to-slate-100/60 shadow-xl flex items-center justify-center group">
-                
-                {/* Hands photo background */}
+              {/* High-Fidelity Hero Visual Card */}
+              <div className="relative rounded-3xl overflow-hidden aspect-square border border-slate-200/90 shadow-2xl bg-black flex items-center justify-center group">
                 <img
-                  src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80"
-                  alt="Care and medical support"
-                  className="w-full h-full object-cover opacity-30 filter contrast-110 mix-blend-multiply"
+                  src="/hero-donor-visual.png"
+                  alt="RaktSeva Lifesaving Voluntary Network"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 select-none"
                 />
 
-                {/* Central Ultra-Realistic 3D Glowing Droplet with ECG Heart */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="relative flex items-center justify-center">
-                    
-                    {/* Pulsing Outer Glow */}
-                    <div className="absolute w-44 h-44 rounded-full bg-red-500/20 blur-2xl animate-pulse"></div>
-                    <div className="absolute w-36 h-36 rounded-full bg-rose-500/15 blur-xl"></div>
-
-                    {/* Realistic Glossy 3D Blood Droplet */}
-                    <div className="relative w-32 h-40 sm:w-36 sm:h-44 flex items-center justify-center filter drop-shadow-[0_15px_30px_rgba(220,38,38,0.5)] transition-transform hover:scale-105 duration-300">
-                      <svg className="w-full h-full" viewBox="0 0 100 125" fill="none">
-                        <defs>
-                          <radialGradient id="dropletGradient" cx="35%" cy="30%" r="70%">
-                            <stop offset="0%" stopColor="#ff4d4d" />
-                            <stop offset="40%" stopColor="#dc2626" />
-                            <stop offset="85%" stopColor="#7f1d1d" />
-                            <stop offset="100%" stopColor="#3f0808" />
-                          </radialGradient>
-                          <linearGradient id="highlightGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
-                            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                          </linearGradient>
-                        </defs>
-
-                        {/* Main Droplet Body */}
-                        <path
-                          d="M50 8 C50 8 16 55 16 80 C16 98 31 114 50 114 C69 114 84 98 84 80 C84 55 50 8 50 8 Z"
-                          fill="url(#dropletGradient)"
-                        />
-
-                        {/* Glossy top specular reflection */}
-                        <ellipse cx="38" cy="45" rx="9" ry="18" transform="rotate(-25 38 45)" fill="url(#highlightGradient)" opacity="0.6" />
-
-                        {/* Glowing Heart Outline with ECG Line Inside */}
-                        <path
-                          d="M50 62 C46 56 36 56 34 65 C32 74 50 88 50 88 C50 88 68 74 66 65 C64 56 54 56 50 62 Z"
-                          stroke="#ffffff"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                          opacity="0.9"
-                        />
-                        <path
-                          d="M32 72 H42 L46 64 L50 80 L54 68 L58 72 H68"
-                          stroke="#ffffff"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                        />
-                      </svg>
-                    </div>
-
-                  </div>
-                </div>
-
-                {/* 3 Floating Glassmorphic Info Cards (White Clean Healthcare Style) */}
-                
-                {/* Top Card: Any Blood Group Available */}
-                <div 
+                {/* Interactive Clickable Hotspots mapped directly over the 3 badges */}
+                {/* Hotspot 1: Any Blood Group -> Find Donors */}
+                <button
                   onClick={() => onNavigate('find-donors')}
-                  className="absolute top-5 right-4 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg cursor-pointer hover:border-red-400 hover:shadow-xl transition-all hover:scale-105"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-                    <Droplet size={16} className="fill-current" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 leading-tight">Any Blood Group</h4>
-                    <p className="text-[10px] text-emerald-600 flex items-center gap-1 font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      Verified Donors
-                    </p>
-                  </div>
-                </div>
+                  className="absolute top-[4%] right-[3%] w-[60%] h-[20%] rounded-2xl opacity-0 hover:opacity-100 hover:bg-white/10 border border-transparent hover:border-red-500/50 transition-all cursor-pointer"
+                  title="Find Donors"
+                  aria-label="Find Blood Donors"
+                />
 
-                {/* Middle Card: Nearby Blood Banks */}
-                <div 
+                {/* Hotspot 2: Nearby Blood Banks -> Hospitals */}
+                <button
                   onClick={() => onNavigate('hospitals')}
-                  className="absolute top-1/2 -translate-y-1/2 right-3 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg cursor-pointer hover:border-red-400 hover:shadow-xl transition-all hover:scale-105"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-                    <MapPin size={16} />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 leading-tight">Nearby Blood Banks</h4>
-                    <p className="text-[10px] text-slate-500 font-medium">Find centres near you</p>
-                  </div>
-                </div>
+                  className="absolute top-[40%] right-[2%] w-[62%] h-[20%] rounded-2xl opacity-0 hover:opacity-100 hover:bg-white/10 border border-transparent hover:border-red-500/50 transition-all cursor-pointer"
+                  title="Nearby Blood Banks & Hospitals"
+                  aria-label="Nearby Blood Banks & Hospitals"
+                />
 
-                {/* Bottom Card: Emergency Requests */}
-                <div 
+                {/* Hotspot 3: Emergency Requests -> Emergency Feed */}
+                <button
                   onClick={() => onNavigate('emergency')}
-                  className="absolute bottom-5 right-4 z-20 flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg cursor-pointer hover:border-red-400 hover:shadow-xl transition-all hover:scale-105"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 animate-pulse">
-                    <Siren size={16} />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 leading-tight">Emergency Requests</h4>
-                    <p className="text-[10px] text-red-600 font-semibold">Get help, save lives</p>
-                  </div>
-                </div>
-
+                  className="absolute bottom-[4%] right-[3%] w-[62%] h-[20%] rounded-2xl opacity-0 hover:opacity-100 hover:bg-white/10 border border-transparent hover:border-red-500/50 transition-all cursor-pointer"
+                  title="Emergency Blood Requests"
+                  aria-label="Emergency Blood Requests"
+                />
               </div>
 
             </div>
