@@ -5,13 +5,10 @@ import {
   MapPin, 
   Filter, 
   ArrowRight, 
-  Heart, 
   Droplet, 
-  ShieldCheck, 
-  Building2, 
-  Siren,
   ChevronDown
 } from 'lucide-react';
+import heroVisualImg from '../../assets/hero-donor-visual.png';
 import { BloodGroup, PageView } from '../../types';
 
 interface HeroSectionProps {
@@ -34,11 +31,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
 
   return (
     <div className="relative bg-white text-slate-900 overflow-hidden pb-16">
-      
-      {/* Background ambient lighting and soft radial glow */}
-      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-red-100/40 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute top-1/3 left-0 w-[450px] h-[450px] bg-rose-50/60 rounded-full blur-[120px] pointer-events-none"></div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-16 pb-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
@@ -52,12 +44,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] mb-5">
-              <span className="text-slate-900">Every Drop Counts.</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] mb-5 text-slate-900">
+              <span>Every Drop Counts.</span>
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-600 to-crimson-700 drop-shadow-xs">
-                Every Life Matters.
-              </span>
+              <span className="text-red-600">Every Life Matters.</span>
             </h1>
 
             {/* Supporting Copy */}
@@ -100,44 +90,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSearchDo
 
           </div>
 
-          {/* Right Column: Cupped Hands Holding Glowing 3D Blood Droplet + Floating Cards */}
+          {/* Right Column: Exact User Uploaded Image Display */}
           <div className="lg:col-span-5 relative flex items-center justify-center">
-            <div className="relative w-full max-w-md">
-              
-              {/* High-Fidelity Hero Visual Card */}
-              <div className="relative rounded-3xl overflow-hidden aspect-square border border-slate-200/90 shadow-2xl bg-black flex items-center justify-center group">
+            <div className="relative w-full max-w-md mx-auto">
+              <div className="rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 bg-white">
                 <img
-                  src="/hero-donor-visual.png"
-                  alt="RaktSeva Lifesaving Voluntary Network"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 select-none"
-                />
-
-                {/* Interactive Clickable Hotspots mapped directly over the 3 badges */}
-                {/* Hotspot 1: Any Blood Group -> Find Donors */}
-                <button
-                  onClick={() => onNavigate('find-donors')}
-                  className="absolute top-[4%] right-[3%] w-[60%] h-[20%] rounded-2xl opacity-0 hover:opacity-100 hover:bg-white/10 border border-transparent hover:border-red-500/50 transition-all cursor-pointer"
-                  title="Find Donors"
-                  aria-label="Find Blood Donors"
-                />
-
-                {/* Hotspot 2: Nearby Blood Banks -> Hospitals */}
-                <button
-                  onClick={() => onNavigate('hospitals')}
-                  className="absolute top-[40%] right-[2%] w-[62%] h-[20%] rounded-2xl opacity-0 hover:opacity-100 hover:bg-white/10 border border-transparent hover:border-red-500/50 transition-all cursor-pointer"
-                  title="Nearby Blood Banks & Hospitals"
-                  aria-label="Nearby Blood Banks & Hospitals"
-                />
-
-                {/* Hotspot 3: Emergency Requests -> Emergency Feed */}
-                <button
-                  onClick={() => onNavigate('emergency')}
-                  className="absolute bottom-[4%] right-[3%] w-[62%] h-[20%] rounded-2xl opacity-0 hover:opacity-100 hover:bg-white/10 border border-transparent hover:border-red-500/50 transition-all cursor-pointer"
-                  title="Emergency Blood Requests"
-                  aria-label="Emergency Blood Requests"
+                  src={heroVisualImg}
+                  alt="Blood donation and emergency healthcare team"
+                  className="w-full h-auto aspect-square object-cover block"
                 />
               </div>
-
             </div>
           </div>
 
