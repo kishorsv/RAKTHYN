@@ -16,6 +16,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { RakthynLogo } from './RakthynLogo';
 import { RakthynAIIcon } from './RakthynAIIcon';
 import { LanguageSelector } from './LanguageSelector';
@@ -31,6 +32,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
   const { user, profile, isAdmin, unreadCount, logout } = useAuth();
+  const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
@@ -41,12 +43,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
   };
 
   const navItems = [
-    { id: 'home', label: 'Home', icon: Heart },
-    { id: 'find-donors', label: 'Find Donors', icon: Search },
-    { id: 'hospitals', label: 'Hospitals', icon: Building2 },
-    { id: 'emergency', label: 'Emergency Requests', icon: AlertTriangle, badge: true },
-    { id: 'ai-assistant', label: 'AI Assistant', icon: NavAIIcon },
-    { id: 'register-donor', label: 'Register as Donor', icon: UserPlus },
+    { id: 'home', label: t('nav_home', 'Home'), icon: Heart },
+    { id: 'find-donors', label: t('nav_donors', 'Find Donors'), icon: Search },
+    { id: 'hospitals', label: t('nav_hospitals', 'Hospitals'), icon: Building2 },
+    { id: 'emergency', label: t('nav_emergency', 'Emergency'), icon: AlertTriangle, badge: true },
+    { id: 'ai-assistant', label: t('nav_ai', 'AI Navigator'), icon: NavAIIcon },
+    { id: 'register-donor', label: t('btn_donate', 'Donate Blood'), icon: UserPlus },
   ];
 
   return (

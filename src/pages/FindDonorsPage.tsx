@@ -21,6 +21,7 @@ import { BloodGroupBadge } from '../components/BloodGroupBadge';
 import { ContactDonorModal } from '../components/ContactDonorModal';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { useLanguage } from '../contexts/LanguageContext';
 
 function maskPhoneNumber(phone?: string): string {
   if (!phone || phone.length < 6) return 'Protected';
@@ -70,6 +71,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
   initialCity = '',
   onNavigate,
 }) => {
+  const { t } = useLanguage();
   const [bloodGroup, setBloodGroup] = useState<BloodGroup | 'ALL'>(initialBloodGroup);
   const [city, setCity] = useState(initialCity);
   const [state, setState] = useState('');
@@ -227,13 +229,13 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
         <div className="max-w-3xl space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
             <Search className="w-3.5 h-3.5" />
-            <span>Voluntary Blood Donor Directory</span>
+            <span>{t('donors_badge', 'Voluntary Blood Donor Directory')}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black">
-            Find Blood Donors Across India
+            {t('find_donors_title', 'Find Blood Donors Across India')}
           </h1>
           <p className="text-sm text-rose-100 max-w-2xl leading-relaxed">
-            Search altruistic donors willing to help in medical emergencies. To preserve donor privacy, phone numbers are masked and accessible only via consent request.
+            {t('find_donors_subtitle', 'Search altruistic donors willing to help in medical emergencies. To preserve donor privacy, phone numbers are masked and accessible only via consent request.')}
           </p>
         </div>
 
@@ -242,8 +244,8 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
             <span>
-              <strong>Location Mode:</strong>{' '}
-              {mapsStatus?.configured ? 'Google Maps Geocoding & Radius' : 'Manual City & GPS Distance Fallback'}
+              <strong>{t('label_location_mode', 'Location Mode:')}</strong>{' '}
+              {mapsStatus?.configured ? t('maps_active', 'Google Maps Geocoding & Radius') : t('maps_fallback', 'Manual City & GPS Distance Fallback')}
             </span>
           </div>
           {userCoords && (
@@ -261,7 +263,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
             {/* Blood Group Filter */}
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                Blood Group
+                {t('label_blood_group', 'Blood Group')}
               </label>
               <select
                 value={bloodGroup}
@@ -271,7 +273,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
                 }}
                 className="w-full bg-rose-50/50 border border-rose-200 text-red-700 font-bold rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               >
-                <option value="ALL">All Blood Groups</option>
+                <option value="ALL">{t('option_all_groups', 'All Blood Groups')}</option>
                 {ALL_BLOOD_GROUPS.map((bg) => (
                   <option key={bg} value={bg}>
                     {bg}
@@ -283,13 +285,13 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
             {/* City Search */}
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                City / District
+                {t('label_city_district', 'City / District')}
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                 <input
                   type="text"
-                  placeholder="e.g. Delhi, Jaipur, Mumbai..."
+                  placeholder={t('placeholder_city', 'e.g. Delhi, Jaipur, Mumbai...')}
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500"
@@ -300,7 +302,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
             {/* Max Distance (if GPS available) */}
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                Proximity Radius
+                {t('label_proximity', 'Proximity Radius')}
               </label>
               <select
                 disabled={!userCoords}
@@ -308,7 +310,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
                 onChange={(e) => setMaxDistance(e.target.value ? Number(e.target.value) : '')}
                 className="w-full bg-white border border-gray-300 text-gray-800 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 disabled:bg-gray-100 disabled:text-gray-400"
               >
-                <option value="">Any Distance</option>
+                <option value="">{t('option_any_distance', 'Any Distance')}</option>
                 <option value="10">Within 10 km</option>
                 <option value="25">Within 25 km</option>
                 <option value="50">Within 50 km</option>
@@ -323,7 +325,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
                 className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-xs transition-colors text-sm"
               >
                 <Search className="w-4 h-4" />
-                <span>Filter Donors</span>
+                <span>{t('btn_filter_donors', 'Filter Donors')}</span>
               </button>
             </div>
           </div>
@@ -342,7 +344,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
                 }`}
               >
                 <Navigation className={`w-3.5 h-3.5 ${geoLoading ? 'animate-spin' : ''}`} />
-                <span>{userCoords ? 'GPS Location Locked' : 'Detect My Proximity (GPS)'}</span>
+                <span>{userCoords ? t('btn_gps_locked', 'GPS Location Locked') : t('btn_detect_gps', 'Detect My Proximity (GPS)')}</span>
               </button>
 
               <label className="flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
@@ -352,7 +354,7 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
                   onChange={(e) => setAvailableOnly(e.target.checked)}
                   className="w-4 h-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
                 />
-                <span>Available Donors Only</span>
+                <span>{t('label_available_only', 'Available Donors Only')}</span>
               </label>
             </div>
 

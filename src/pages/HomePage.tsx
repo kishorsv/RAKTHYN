@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { BloodGroup, ALL_BLOOD_GROUPS, BLOOD_COMPATIBILITY, EmergencyRequest } from '../types';
 import { BloodGroupBadge } from '../components/BloodGroupBadge';
+import { useLanguage } from '../contexts/LanguageContext';
 import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
@@ -40,6 +41,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onOpenEmergencyModal,
 }) => {
+  const { t } = useLanguage();
   const [selectedGroup, setSelectedGroup] = useState<BloodGroup | 'ALL'>('O+');
   const [citySearch, setCitySearch] = useState('');
   const [stats, setStats] = useState<PlatformStats | null>(null);
@@ -150,7 +152,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <div className="w-full sm:w-1/3">
                   <label className="block text-[11px] font-bold text-gray-500 uppercase text-left mb-1 pl-1">
-                    Blood Group
+                    {t('label_blood_group', 'Blood Group')}
                   </label>
                   <select
                     value={selectedGroup}
@@ -168,7 +170,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <div className="w-full sm:w-1/2">
                   <label className="block text-[11px] font-bold text-gray-500 uppercase text-left mb-1 pl-1">
-                    City / Location
+                    {t('label_city', 'City / Location')}
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
@@ -188,7 +190,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="w-full sm:w-auto flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md shadow-red-200 transition-all hover:scale-105 text-sm"
                   >
                     <Search className="w-4 h-4" />
-                    <span>Search</span>
+                    <span>{t('btn_search', 'Search')}</span>
                   </button>
                 </div>
               </form>
