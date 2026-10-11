@@ -206,8 +206,14 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
         return false;
       }
 
-      if (selectedCategory !== 'ALL' && h.category !== selectedCategory) {
-        return false;
+      if (selectedCategory !== 'ALL') {
+        if (selectedCategory === 'Public' || selectedCategory === 'Government') {
+          if (h.category !== 'Government' && h.category !== 'Public') {
+            return false;
+          }
+        } else if (h.category !== selectedCategory) {
+          return false;
+        }
       }
 
       if (bloodBankOnly && !h.hasBloodBank) {
@@ -365,6 +371,34 @@ export const HospitalsPage: React.FC<HospitalsPageProps> = ({ onNavigate }) => {
           <button onClick={() => setNearbyError(null)} className="font-bold hover:underline">Dismiss</button>
         </div>
       )}
+
+      {/* Google Places & Ownership Filter Panel */}
+      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100">
+            <Building2 className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">Google Places & Ownership Filter Panel</h4>
+            <p className="text-[11px] text-gray-400">Toggle facility type (Public, Government, Private, Teaching)</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
+          {['ALL', 'Government', 'Public', 'Private', 'Teaching / Medical College', 'Charitable'].map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                selectedCategory === cat || (selectedCategory === 'Government' && cat === 'Public') || (selectedCategory === 'Public' && cat === 'Government')
+                  ? 'bg-red-600 text-white shadow-sm'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {cat === 'ALL' ? 'All Types' : cat}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Main Search and Filters Bar */}
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-md border border-rose-100 p-4 sm:p-6 space-y-4">

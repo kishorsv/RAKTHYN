@@ -147,6 +147,7 @@ export const ALL_BLOOD_GROUPS: BloodGroup[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'A
 // Healthcare & Hospital Discovery Types
 export type HospitalCategory =
   | 'Government'
+  | 'Public'
   | 'Private'
   | 'Charitable'
   | 'Teaching / Medical College'
