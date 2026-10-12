@@ -223,9 +223,9 @@ export const FindDonorsPage: React.FC<FindDonorsPageProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 dashboard-container">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+      <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 rounded-3xl text-white shadow-lg dashboard-banner">
         <div className="max-w-3xl space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
             <Search className="w-3.5 h-3.5" />
