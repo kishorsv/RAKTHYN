@@ -3,6 +3,8 @@ import { useAuth } from './AuthContext';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
+export type LanguageCode = string;
+
 export interface LanguageOption {
   code: string;
   name: string;
@@ -59,6 +61,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     nav_emergency: 'Emergency',
     nav_ai: 'AI Navigator',
     nav_admin: 'Admin',
+    nav_doctors: 'Find Doctors',
     btn_search: 'Search',
     btn_donate: 'Donate Blood',
     btn_request: 'Emergency Request',
@@ -73,8 +76,20 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     label_availability: 'Availability',
     label_verified: 'Verified',
     find_nearby_hospitals: 'Find Nearby Hospitals',
+    find_doctors_near_me: 'Find Doctors Near Me',
+    search_doctors_placeholder: 'Search doctor by name, specialty, clinic or hospital...',
+    specialty_filter: 'Specialty',
+    all_specialties: 'All Specialties',
+    verified_doctor_directory: 'Authorized Verified Doctor Directory',
+    nearby_clinics_places: 'Nearby Clinics & Healthcare Facilities (Google Places)',
+    contact_doctor: 'Contact Doctor',
+    book_appointment: 'Book Consultation',
+    send_enquiry: 'Send Enquiry',
+    unverified_notice: 'Individual practitioner credentials not yet verified for this external facility.',
+    no_doctors_found: 'No doctors found matching the criteria in the verified registry. Nearby clinics are listed below.',
     detecting_location: 'Detecting Your Location...',
     searching_nearby: 'Searching Nearby Hospitals...',
+    searching_doctors: 'Searching Nearby Doctors & Clinics...',
     hospital_results: 'Hospital Results',
     search_radius: 'Search Radius',
     nearest_first: 'Nearest First',
@@ -96,6 +111,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     nav_home: 'ಮುಖಪುಟ',
     nav_hospitals: 'ಆಸ್ಪತ್ರೆಗಳು',
     nav_donors: 'ದಾನಿಗಳನ್ನು ಹುಡುಕಿ',
+    nav_doctors: 'ವೈದ್ಯರನ್ನು ಹುಡುಕಿ',
     nav_blood_banks: 'ರಕ್ತ ನಿಧಿಗಳು',
     nav_emergency: 'ತುರ್ತು',
     nav_ai: 'AI ನ್ಯಾವಿಗೇಟರ್',
@@ -114,8 +130,20 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     label_availability: 'ಲಭ್ಯತೆ',
     label_verified: 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ',
     find_nearby_hospitals: 'ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳನ್ನು ಹುಡುಕಿ',
+    find_doctors_near_me: 'ನನ್ನ ಹತ್ತಿರದ ವೈದ್ಯರನ್ನು ಹುಡುಕಿ',
+    search_doctors_placeholder: 'ಹೆಸರು, ತಜ್ಞತೆ ಅಥವಾ ಆಸ್ಪತ್ರೆಯ ಮೂಲಕ ವೈದ್ಯರನ್ನು ಹುಡುಕಿ...',
+    specialty_filter: 'ತಜ್ಞತೆ',
+    all_specialties: 'ಎಲ್ಲಾ ತಜ್ಞತೆಗಳು',
+    verified_doctor_directory: 'ಪರಿಶೀಲಿಸಿದ ವೈದ್ಯರ ಡೈರೆಕ್ಟರಿ',
+    nearby_clinics_places: 'ಹತ್ತಿರದ ಕ್ಲಿನಿಕ್ಗಳು ಮತ್ತು ಸೌಲಭ್ಯಗಳು (Google Places)',
+    contact_doctor: 'ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ',
+    book_appointment: 'ಅಪಾಯಿಂಟ್ಮೆಂಟ್ ಕಾಯ್ದಿರಿಸಿ',
+    send_enquiry: 'ವಿಚಾರಣೆ ಸಂದೇಶ ಕಳುಹಿಸಿ',
+    unverified_notice: 'ಈ ಬಾಹ್ಯ ಸೌಲಭ್ಯಕ್ಕೆ ವೈಯಕ್ತಿಕ ವೈದ್ಯರ ರುಜುವಾತುಗಳು ಇನ್ನೂ ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ.',
+    no_doctors_found: 'ಯಾವುದೇ ಹೊಂದಾಣಿಕೆಯ ವೈದ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ. ಹತ್ತಿರದ ಕ್ಲಿನಿಕ್ಗಳನ್ನು ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ.',
     detecting_location: 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...',
     searching_nearby: 'ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳಿಗಾಗಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ...',
+    searching_doctors: 'ಹತ್ತಿರದ ವೈದ್ಯರು ಮತ್ತು ಕ್ಲಿನಿಕ್ಗಳಿಗಾಗಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ...',
     hospital_results: 'ಆಸ್ಪತ್ರೆ ಫಲಿತಾಂಶಗಳು',
     search_radius: 'ಹುಡುಕಾಟ ತ್ರಿಜ್ಯ',
     nearest_first: 'ಹತ್ತಿರದ ಮೊದಲ',
@@ -137,6 +165,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     nav_home: 'होम',
     nav_hospitals: 'अस्पताल',
     nav_donors: 'रक्तदाता खोजें',
+    nav_doctors: 'डॉक्टर खोजें',
     nav_blood_banks: 'ब्लड बैंक',
     nav_emergency: 'आपातकाल',
     nav_ai: 'AI नेविगेटर',
@@ -155,8 +184,20 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     label_availability: 'उपलब्धता',
     label_verified: 'सत्यापित',
     find_nearby_hospitals: 'आसपास के अस्पताल खोजें',
+    find_doctors_near_me: 'मेरे नजदीक डॉक्टर खोजें',
+    search_doctors_placeholder: 'नाम, विशेषता या अस्पताल से डॉक्टर खोजें...',
+    specialty_filter: 'विशेषता',
+    all_specialties: 'सभी विशेषताएं',
+    verified_doctor_directory: 'अधिकृत सत्यापित डॉक्टर डायरेक्टरी',
+    nearby_clinics_places: 'आस-पास के क्लीनिक और स्वास्थ्य केंद्र (Google Places)',
+    contact_doctor: 'डॉक्टर से संपर्क करें',
+    book_appointment: 'परामर्श बुक करें',
+    send_enquiry: 'पूछताछ संदेश भेजें',
+    unverified_notice: 'इस बाहरी सुविधा के लिए व्यक्तिगत डॉक्टर क्रेडेंशियल अभी सत्यापित नहीं हैं।',
+    no_doctors_found: 'सत्यापित रजिस्ट्री में कोई डॉक्टर नहीं मिला। आस-पास के क्लीनिक नीचे सूचीबद्ध हैं।',
     detecting_location: 'आपका स्थान खोजा जा रहा है...',
     searching_nearby: 'आसपास के अस्पतालों की खोज की जा रही है...',
+    searching_doctors: 'आसपास के डॉक्टरों और क्लीनिकों की खोज की जा रही है...',
     hospital_results: 'अस्पताल परिणाम',
     search_radius: 'खोज त्रिज्या',
     nearest_first: 'निकटतम पहले',
@@ -612,7 +653,16 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
   if (!context) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
+    return {
+      language: 'en',
+      setLanguage: () => {},
+      t: (key: string, fallback?: string) => fallback || key,
+      dir: 'ltr' as const,
+      startVoiceSearch: () => {},
+      speakText: () => {},
+    };
   }
   return context;
 };
+
+export default LanguageContext;

@@ -129,6 +129,40 @@ service cloud.firestore {
         (!('notes' in data) || (data.notes is string && data.notes.size() <= 300));
     }
 
+    function isValidDoctor(data) {
+      return data.keys().hasAll(['id', 'name', 'specialty', 'clinicOrHospital', 'address', 'city', 'state', 'latitude', 'longitude', 'isVerified', 'verificationSource', 'lastVerifiedAt', 'sourceType']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.name is string && data.name.size() <= 128 &&
+        data.specialty is string && data.specialty.size() <= 64 &&
+        data.clinicOrHospital is string && data.clinicOrHospital.size() <= 150 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.city is string && data.city.size() <= 80 &&
+        data.state is string && data.state.size() <= 80 &&
+        data.latitude is number && data.longitude is number &&
+        data.isVerified is bool &&
+        data.verificationSource is string && data.verificationSource.size() <= 128 &&
+        data.lastVerifiedAt is string && data.lastVerifiedAt.size() <= 60 &&
+        data.sourceType is string && (data.sourceType == 'verified_directory' || data.sourceType == 'places_discovery') &&
+        (!('qualifications' in data) || (data.qualifications is string && data.qualifications.size() <= 100)) &&
+        (!('registrationNumber' in data) || (data.registrationNumber is string && data.registrationNumber.size() <= 80)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('website' in data) || (data.website is string && data.website.size() <= 200)) &&
+        (!('bookingUrl' in data) || (data.bookingUrl is string && data.bookingUrl.size() <= 200));
+    }
+
+    function isValidDoctorEnquiry(data) {
+      return data.keys().hasAll(['id', 'doctorId', 'doctorName', 'senderName', 'senderPhone', 'message', 'createdAt', 'status']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.doctorId is string && data.doctorId.size() <= 128 &&
+        data.doctorName is string && data.doctorName.size() <= 128 &&
+        data.senderName is string && data.senderName.size() <= 100 &&
+        data.senderPhone is string && data.senderPhone.size() <= 30 &&
+        (!('senderEmail' in data) || (data.senderEmail is string && data.senderEmail.size() <= 100)) &&
+        data.message is string && data.message.size() <= 600 &&
+        data.status is string && data.status.size() <= 30;
+    }
+
+
 
     // Collection Rules
 
@@ -237,6 +271,19 @@ service cloud.firestore {
       allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isSignedIn() && isValidId(appointmentId) && incoming().userId == request.auth.uid && isValidHospitalAppointment(incoming());
       allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 10. Doctors (Verified Directory)
+    match /doctors/{doctorId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() && isValidId(doctorId) && isValidDoctor(incoming());
+    }
+
+    // 11. Doctor Enquiries
+    match /doctor_enquiries/{enquiryId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(enquiryId) && isValidDoctorEnquiry(incoming());
+      allow update, delete: if isAdmin();
     }
   }
 }

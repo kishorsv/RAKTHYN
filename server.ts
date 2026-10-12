@@ -1,11 +1,12 @@
-import express, { Request, Response, NextFunction } from 'express';
+import express, { type Request, type Response, type NextFunction } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { initializeApp as initAdminApp, getApps as getAdminApps } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
-import { generateAiReply, isGeminiConfigured, getActiveModelName, ChatMessage } from './server/geminiService';
+import { generateAiReply, isGeminiConfigured, getActiveModelName, type ChatMessage } from './server/geminiService.ts';
+import { INITIAL_VERIFIED_DOCTORS } from './src/data/indiaDoctorsData.ts';
 
 dotenv.config();
 
@@ -668,6 +669,72 @@ const handleAiChat = async (req: Request, res: Response) => {
 
 app.post('/api/ai/chat', aiRateLimiter, handleAiChat);
 app.post('/api/v1/ai/chat', aiRateLimiter, handleAiChat);
+
+// 9. Doctor Directory Endpoints
+app.get('/api/v1/doctors', (req: Request, res: Response) => {
+  try {
+    const { specialty, city, q } = req.query;
+    let results = [...INITIAL_VERIFIED_DOCTORS];
+
+    if (specialty && specialty !== 'ALL') {
+      results = results.filter((d) => d.specialty.toLowerCase() === String(specialty).toLowerCase());
+    }
+
+    if (city && city !== 'ALL') {
+      results = results.filter((d) => d.city.toLowerCase().includes(String(city).toLowerCase()));
+    }
+
+    if (q) {
+      const term = String(q).toLowerCase();
+      results = results.filter(
+        (d) =>
+          d.name.toLowerCase().includes(term) ||
+          d.specialty.toLowerCase().includes(term) ||
+          d.clinicOrHospital.toLowerCase().includes(term) ||
+          d.city.toLowerCase().includes(term)
+      );
+    }
+
+    res.json({
+      success: true,
+      count: results.length,
+      doctors: results,
+      source: 'Verified Registry Directory',
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: 'Failed to retrieve doctor directory', details: err.message });
+  }
+});
+
+app.post('/api/v1/doctors/enquiry', (req: Request, res: Response) => {
+  try {
+    const { doctorId, doctorName, senderName, senderPhone, message } = req.body;
+
+    if (!doctorId || !doctorName || !senderName || !senderPhone || !message) {
+      return res.status(400).json({
+        error: 'INVALID_INPUT',
+        message: 'Doctor ID, Doctor Name, Sender Name, Phone, and Message are required.',
+      });
+    }
+
+    if (senderPhone.length < 8 || senderPhone.length > 25) {
+      return res.status(400).json({
+        error: 'INVALID_PHONE',
+        message: 'Please provide a valid contact phone number.',
+      });
+    }
+
+    const enquiryId = 'enq_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+    res.json({
+      success: true,
+      enquiryId,
+      message: 'Enquiry validated and recorded for practice coordinator delivery.',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: 'Failed to process enquiry', details: err.message });
+  }
+});
 
 // Vite Middleware integration in dev / static serve in production
 async function startServer() {

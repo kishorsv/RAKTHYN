@@ -200,16 +200,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-800 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-purple-700 bg-purple-50 border border-purple-200/80 px-2.5 py-0.5 rounded-md">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
             <span>Platform Governance Console</span>
           </div>
-          <h1 className="text-3xl font-black">RAKTHYN Administration</h1>
-          <p className="text-xs sm:text-sm text-purple-200">
+          <h1 className="text-[22px] sm:text-[24px] font-semibold text-slate-900 tracking-tight">
+            RAKTHYN Administration
+          </h1>
+          <p className="text-[12.5px] text-slate-500">
             Donor Verifications • Moderation • Real-time Audit Logs • Infrastructure Diagnostics
           </p>
         </div>
@@ -217,21 +219,21 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         <button
           onClick={fetchAdminData}
           disabled={loading}
-          className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-xl border border-white/20 transition-colors"
+          className="h-8.5 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium flex items-center gap-2 transition-colors shrink-0 shadow-2xs"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh All Records</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh Records</span>
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 gap-4 overflow-x-auto">
+      <div className="flex border-b border-slate-200 gap-2 sm:gap-6 overflow-x-auto">
         <button
           onClick={() => setActiveTab('donors')}
-          className={`pb-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`pb-3 px-1 text-[13px] font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'donors'
               ? 'border-purple-600 text-purple-700'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -240,10 +242,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
         <button
           onClick={() => setActiveTab('emergencies')}
-          className={`pb-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`pb-3 px-1 text-[13px] font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'emergencies'
               ? 'border-purple-600 text-purple-700'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <AlertTriangle className="w-4 h-4" />
@@ -252,10 +254,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
         <button
           onClick={() => setActiveTab('audit')}
-          className={`pb-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`pb-3 px-1 text-[13px] font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'audit'
               ? 'border-purple-600 text-purple-700'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -264,10 +266,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
         <button
           onClick={() => setActiveTab('diagnostics')}
-          className={`pb-3 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`pb-3 px-1 text-[13px] font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'diagnostics'
               ? 'border-purple-600 text-purple-700'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Server className="w-4 h-4" />
@@ -278,38 +280,38 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
       {/* Tab 1: Donors Verification Queue */}
       {activeTab === 'donors' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h3 className="text-lg font-bold text-gray-900">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 className="text-[17px] font-semibold text-slate-900">
               Registered Voluntary Donors
             </h3>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 font-medium">Filter:</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[12px] text-slate-500 font-medium mr-1">Filter:</span>
               <button
                 onClick={() => setDonorFilter('ALL')}
-                className={`text-xs font-bold px-3 py-1.5 rounded-lg ${
+                className={`h-8 px-2.5 rounded-lg text-[12px] font-medium transition-colors ${
                   donorFilter === 'ALL'
                     ? 'bg-purple-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 All ({donors.length})
               </button>
               <button
                 onClick={() => setDonorFilter('UNVERIFIED')}
-                className={`text-xs font-bold px-3 py-1.5 rounded-lg ${
+                className={`h-8 px-2.5 rounded-lg text-[12px] font-medium transition-colors ${
                   donorFilter === 'UNVERIFIED'
                     ? 'bg-amber-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 Unverified ({donors.filter((d) => !d.isVerified).length})
               </button>
               <button
                 onClick={() => setDonorFilter('VERIFIED')}
-                className={`text-xs font-bold px-3 py-1.5 rounded-lg ${
+                className={`h-8 px-2.5 rounded-lg text-[12px] font-medium transition-colors ${
                   donorFilter === 'VERIFIED'
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 Verified ({donors.filter((d) => d.isVerified).length})
@@ -317,7 +319,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">

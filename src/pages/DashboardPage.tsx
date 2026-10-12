@@ -364,23 +364,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {incomingRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-4"
+                  className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-4"
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[11px] font-bold text-red-600 uppercase bg-rose-50 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-bold text-red-600 uppercase bg-rose-50 px-2.5 py-1 rounded">
                         Urgent Need
                       </span>
-                      <h4 className="text-base font-bold text-gray-900 mt-1">
+                      <h4 className="text-base font-bold text-gray-900 mt-2">
                         {req.requesterName || 'Patient Attendant'}
                       </h4>
-                      <p className="text-xs text-gray-500 font-mono mt-0.5">
+                      <p className="text-xs text-gray-500 font-mono mt-1">
                         Phone: {req.requesterPhone}
                       </p>
                     </div>
 
                     <span
-                      className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                      className={`text-xs font-bold px-3 py-1 rounded-full ${
                         req.status === 'accepted'
                           ? 'bg-emerald-100 text-emerald-800'
                           : req.status === 'declined'
@@ -396,7 +396,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </span>
                   </div>
 
-                  <div className="bg-gray-50 p-3 rounded-xl text-xs text-gray-700">
+                  <div className="bg-gray-50 p-4 rounded-xl text-xs text-gray-700">
                     <span className="font-semibold text-gray-900">Hospital / Reason: </span>
                     {req.reason}
                   </div>
@@ -406,11 +406,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
 
                   {req.status === 'pending' && (
-                    <div className="pt-2 border-t border-gray-100 flex items-center gap-2">
+                    <div className="pt-4 border-t border-gray-100 flex items-center gap-4">
                       <button
                         onClick={() => handleRespondToRequest(req.id, 'accepted', req.requesterId)}
                         disabled={actionLoading === req.id}
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
                       >
                         <CheckCircle className="w-4 h-4" />
                         <span>Accept & Share My Number</span>
@@ -418,7 +418,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       <button
                         onClick={() => handleRespondToRequest(req.id, 'declined', req.requesterId)}
                         disabled={actionLoading === req.id}
-                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs py-2 px-3 rounded-xl transition-colors"
+                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs py-2.5 px-4 rounded-xl transition-colors"
                       >
                         Decline
                       </button>
@@ -455,7 +455,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {outgoingRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-4"
+                  className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-4"
                 >
                   <div className="flex items-start justify-between">
                     <div>
@@ -473,7 +473,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </div>
 
                     <span
-                      className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                      className={`text-xs font-bold px-3 py-1 rounded-full ${
                         req.status === 'accepted'
                           ? 'bg-emerald-100 text-emerald-800'
                           : req.status === 'declined'
@@ -490,29 +490,29 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
 
                   {req.status === 'accepted' && req.donorPhone ? (
-                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between">
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
                       <div>
                         <span className="text-[11px] font-bold uppercase text-emerald-800">
                           Donor Contact Revealed:
                         </span>
-                        <p className="text-base font-black text-gray-900 font-mono mt-0.5">
+                        <p className="text-base font-black text-gray-900 font-mono mt-1">
                           {req.donorPhone}
                         </p>
                       </div>
                       <a
                         href={`tel:${req.donorPhone}`}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors"
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors"
                       >
-                        <Phone className="w-3.5 h-3.5" />
+                        <Phone className="w-4 h-4" />
                         <span>Call Donor</span>
                       </a>
                     </div>
                   ) : req.status === 'declined' ? (
-                    <div className="bg-gray-50 p-3 rounded-xl text-xs text-gray-500">
+                    <div className="bg-gray-50 p-4 rounded-xl text-xs text-gray-500">
                       The donor was unable to accept this request. Please search other donors in your city.
                     </div>
                   ) : (
-                    <div className="bg-amber-50 p-3 rounded-xl text-xs text-amber-800 flex items-center gap-2">
+                    <div className="bg-amber-50 p-4 rounded-xl text-xs text-amber-800 flex items-center gap-3">
                       <Clock className="w-4 h-4 shrink-0 text-amber-600" />
                       <span>The donor has been notified and will review your request shortly.</span>
                     </div>
@@ -564,14 +564,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {myEmergencies.map((em) => (
                 <div
                   key={em.id}
-                  className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-4"
+                  className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-4"
                 >
                   <div className="flex items-start justify-between">
                     <div>
                       <h4 className="text-base font-bold text-gray-900">
                         Patient: {em.patientName}
                       </h4>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className="text-xs text-gray-500 mt-1">
                         {em.hospitalName}, {em.city}
                       </p>
                     </div>
@@ -582,7 +582,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     <span>Units Required: <strong>{em.unitsRequired}</strong></span>
                     <span>Urgency: <strong>{em.urgencyLevel}</strong></span>
                     <span
-                      className={`font-bold px-2 py-0.5 rounded-full ${
+                      className={`font-bold px-3 py-1 rounded-full ${
                         em.status === 'fulfilled'
                           ? 'bg-emerald-100 text-emerald-800'
                           : em.status === 'in_progress'
@@ -594,11 +594,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </span>
                   </div>
 
-                  <div className="pt-2 border-t border-gray-100 flex items-center justify-end gap-2">
+                  <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
                     {em.status !== 'fulfilled' && (
                       <button
                         onClick={() => handleEmergencyStatus(em.id, 'fulfilled')}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg"
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
                       >
                         Mark as Fulfilled
                       </button>
@@ -606,7 +606,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     {em.status === 'active' && (
                       <button
                         onClick={() => handleEmergencyStatus(em.id, 'in_progress')}
-                        className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg"
+                        className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
                       >
                         Mark In Progress
                       </button>
@@ -614,7 +614,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     {em.status !== 'cancelled' && (
                       <button
                         onClick={() => handleEmergencyStatus(em.id, 'cancelled')}
-                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-lg"
+                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-4 py-2 rounded-xl"
                       >
                         Cancel Request
                       </button>

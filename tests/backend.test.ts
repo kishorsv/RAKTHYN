@@ -212,13 +212,15 @@ describe('5. Emergency Request Lifecycle, Idempotency & Terminal Locks', () => {
     assert.strictEqual(res.status, 400);
   });
 
+  const testIdempKey = `idemp_key_test_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+
   it('POST /api/v1/emergency-requests should accept valid emergency request and bind requesterId', async () => {
     const res = await fetch(`${BASE_URL}/api/v1/emergency-requests`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${validUserToken}`,
-        'idempotency-key': 'idemp_key_test_001',
+        'idempotency-key': testIdempKey,
       },
       body: JSON.stringify({
         patientName: 'Arjun Verma',
@@ -243,7 +245,7 @@ describe('5. Emergency Request Lifecycle, Idempotency & Terminal Locks', () => {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${validUserToken}`,
-        'idempotency-key': 'idemp_key_test_001',
+        'idempotency-key': testIdempKey,
       },
       body: JSON.stringify({
         patientName: 'Duplicate Attempt',
@@ -395,4 +397,55 @@ describe('6. RAKTHYN AI Assistant Endpoints and Validation', () => {
     assert.strictEqual(data.userId, 'user_test_123');
   });
 });
+
+describe('8. Verified Doctor Directory and Enquiries', () => {
+  it('GET /api/v1/doctors should return verified doctor list', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/doctors`);
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+    assert.strictEqual(data.success, true);
+    assert.ok(Array.isArray(data.doctors));
+    assert.ok(data.doctors.length > 0);
+    assert.ok(data.doctors[0].name);
+    assert.ok(data.doctors[0].specialty);
+  });
+
+  it('GET /api/v1/doctors should filter by specialty accurately', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/doctors?specialty=Cardiology`);
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+    assert.strictEqual(data.success, true);
+    assert.ok(data.doctors.every((d: any) => d.specialty.toLowerCase() === 'cardiology'));
+  });
+
+  it('POST /api/v1/doctors/enquiry should reject invalid inputs with 400', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/doctors/enquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ doctorId: 'doc_1' }),
+    });
+    assert.strictEqual(res.status, 400);
+    const data = await res.json();
+    assert.strictEqual(data.error, 'INVALID_INPUT');
+  });
+
+  it('POST /api/v1/doctors/enquiry should validate and deliver legitimate enquiry', async () => {
+    const res = await fetch(`${BASE_URL}/api/v1/doctors/enquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        doctorId: 'doc_delhi_aiims_01',
+        doctorName: 'Dr. Randeep Guleria',
+        senderName: 'Rajesh Kumar',
+        senderPhone: '+91 98765 43210',
+        message: 'Requesting consultation slot for respiratory checkup.',
+      }),
+    });
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+    assert.strictEqual(data.success, true);
+    assert.ok(data.enquiryId);
+  });
+});
+
 

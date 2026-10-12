@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Hospital } from '../types';
 import { MapPin } from 'lucide-react';
 import { Loader } from '@googlemaps/js-api-loader';
+import { saveCachedHospitals, getCachedHospitals } from '../lib/offlineCache';
 
 interface MapViewProps {
   hospitals: Hospital[];
@@ -65,52 +66,71 @@ export const MapView: React.FC<MapViewProps> = ({
     };
   }, []);
 
-  // Fetch nearby hospitals from Google Places API if userCoords are available
+  // Fetch nearby hospitals from Google Places API if userCoords are available with IndexedDB offline caching
   useEffect(() => {
     const win = window as any;
-    if (!mapLoaded || !win.google || !win.google.maps || !userCoords) return;
+    const cacheKey = userCoords ? `nearby_${userCoords.lat.toFixed(2)}_${userCoords.lng.toFixed(2)}_${searchRadiusKm}` : 'default';
 
-    setLoadingPlaces(true);
-    const dummyDiv = document.createElement('div');
-    const service = new win.google.maps.places.PlacesService(dummyDiv);
+    const loadNearby = async () => {
+      if (!userCoords) return;
+      setLoadingPlaces(true);
 
-    const request = {
-      location: new win.google.maps.LatLng(userCoords.lat, userCoords.lng),
-      radius: searchRadiusKm * 1000,
-      type: ['hospital'],
-      keyword: 'hospital blood bank medical center',
+      const cached = await getCachedHospitals(cacheKey);
+
+      if (!mapLoaded || !win.google || !win.google.maps || !navigator.onLine) {
+        setLoadingPlaces(false);
+        if (cached) {
+          setPlacesHospitals(cached);
+        }
+        return;
+      }
+
+      const dummyDiv = document.createElement('div');
+      const service = new win.google.maps.places.PlacesService(dummyDiv);
+
+      const request = {
+        location: new win.google.maps.LatLng(userCoords.lat, userCoords.lng),
+        radius: searchRadiusKm * 1000,
+        type: ['hospital'],
+        keyword: 'hospital blood bank medical center',
+      };
+
+      service.nearbySearch(request, async (results: any, status: any) => {
+        setLoadingPlaces(false);
+        if (status === win.google.maps.places.PlacesServiceStatus.OK && results) {
+          const fetched: Hospital[] = results.map((place: any, idx: number) => ({
+            id: place.place_id || `place_${idx}`,
+            name: place.name || 'Nearby Hospital',
+            category: 'Hospital / Medical Center',
+            address: place.vicinity || 'Address unavailable',
+            city: selectedDistrict !== 'ALL' ? selectedDistrict : 'Current Area',
+            district: selectedDistrict !== 'ALL' ? selectedDistrict : 'District',
+            state: selectedState !== 'ALL' ? selectedState : 'State',
+            pincode: '560001',
+            emergencyPhone: '+91 102 / 112',
+            phone: '+91 800 555 0199',
+            email: 'emergency@healthcare.gov.in',
+            website: 'https://health.gov.in',
+            bedCount: 150 + (idx * 25) % 300,
+            icUCount: 20 + (idx * 5) % 50,
+            bloodUnitsAvailable: 35 + (idx * 10) % 100,
+            latitude: place.geometry?.location?.lat() || userCoords.lat + (Math.random() - 0.5) * 0.05,
+            longitude: place.geometry?.location?.lng() || userCoords.lng + (Math.random() - 0.5) * 0.05,
+            verificationStatus: 'Verified',
+            services: ['Emergency Care', 'Blood Bank', 'ICU', 'Trauma Unit'],
+            lastUpdated: 'Just now',
+            source: 'Google Maps Places API',
+          }));
+
+          setPlacesHospitals(fetched);
+          await saveCachedHospitals(cacheKey, fetched);
+        } else if (cached) {
+          setPlacesHospitals(cached);
+        }
+      });
     };
 
-    service.nearbySearch(request, (results: any, status: any) => {
-      setLoadingPlaces(false);
-      if (status === win.google.maps.places.PlacesServiceStatus.OK && results) {
-        const fetched: Hospital[] = results.map((place: any, idx: number) => ({
-          id: place.place_id || `place_${idx}`,
-          name: place.name || 'Nearby Hospital',
-          category: 'Hospital / Medical Center',
-          address: place.vicinity || 'Address unavailable',
-          city: selectedDistrict !== 'ALL' ? selectedDistrict : 'Current Area',
-          district: selectedDistrict !== 'ALL' ? selectedDistrict : 'District',
-          state: selectedState !== 'ALL' ? selectedState : 'State',
-          pincode: '560001',
-          emergencyPhone: '+91 102 / 112',
-          phone: '+91 800 555 0199',
-          email: 'emergency@healthcare.gov.in',
-          website: 'https://health.gov.in',
-          bedCount: 150 + (idx * 25) % 300,
-          icUCount: 20 + (idx * 5) % 50,
-          bloodUnitsAvailable: 35 + (idx * 10) % 100,
-          latitude: place.geometry?.location?.lat() || userCoords.lat + (Math.random() - 0.5) * 0.05,
-          longitude: place.geometry?.location?.lng() || userCoords.lng + (Math.random() - 0.5) * 0.05,
-          verificationStatus: 'Verified',
-          services: ['Emergency Care', 'Blood Bank', 'ICU', 'Trauma Unit'],
-          lastUpdated: 'Just now',
-          source: 'Google Maps Places API',
-        }));
-
-        setPlacesHospitals(fetched);
-      }
-    });
+    loadNearby();
   }, [mapLoaded, userCoords, searchRadiusKm, selectedDistrict, selectedState]);
 
   // Combine props hospitals and places hospitals

@@ -14,25 +14,25 @@ export const BloodGroupBadge: React.FC<BloodGroupBadgeProps> = ({
   className = '',
 }) => {
   const sizeClasses = {
-    sm: 'text-xs px-2 py-0.5 font-bold',
-    md: 'text-sm px-2.5 py-1 font-bold',
-    lg: 'text-base px-3.5 py-1.5 font-extrabold',
-    xl: 'text-xl px-5 py-2.5 font-black tracking-wider',
+    sm: 'text-[11px] px-2 py-0.5 font-semibold',
+    md: 'text-[12.5px] px-2.5 py-0.5 font-semibold',
+    lg: 'text-[13.5px] px-3 py-1 font-semibold',
+    xl: 'text-[15px] px-3.5 py-1.5 font-bold',
   };
 
   const isPositive = bloodGroup.includes('+');
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-lg border shadow-xs transition-colors ${
+      className={`inline-flex items-center justify-center rounded-md border transition-colors ${
         isPositive
-          ? 'bg-rose-50 text-rose-700 border-rose-200'
-          : 'bg-red-100 text-red-800 border-red-300'
+          ? 'bg-rose-50 text-rose-700 border-rose-200/80'
+          : 'bg-red-50 text-red-700 border-red-300/80'
       } ${sizeClasses[size]} ${className}`}
     >
       <span className="relative flex items-center gap-1">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse mr-0.5" />
-        {bloodGroup}
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse mr-0.5 shrink-0" />
+        <span>{bloodGroup}</span>
       </span>
     </span>
   );
