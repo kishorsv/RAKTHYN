@@ -1,50 +1,79 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import firebaseConfig from '../../firebase-applet-config.json';
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyAucDv5yjj9txTgD5Xhlts8O98w5fRt0og",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "savvy-yucca-r4dh4.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "savvy-yucca-r4dh4",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "savvy-yucca-r4dh4.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "181315851322",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:181315851322:web:01c5bfe08665278fa21103"
-};
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-export const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+// CRITICAL: Must pass firebaseConfig.firestoreDatabaseId to getFirestore
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-
-const customDbId = import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID;
-let firestoreInstance;
-try {
-  if (customDbId && customDbId !== "(default)") {
-    firestoreInstance = getFirestore(app, customDbId);
-  } else {
-    firestoreInstance = getFirestore(app);
-  }
-} catch {
-  firestoreInstance = getFirestore(app);
-}
-
-export const db = firestoreInstance;
+export const googleProvider = new GoogleAuthProvider();
 
 export enum OperationType {
   CREATE = 'create',
-  READ = 'read',
   UPDATE = 'update',
   DELETE = 'delete',
   LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
 }
 
-export function handleFirestoreError(error: any, operationType: OperationType, path?: string) {
-  const errMessage = error?.message || String(error);
-  console.error(`Firestore error during ${operationType} on ${path || 'resource'}:`, errMessage);
-  return {
-    error: true,
-    operationType,
-    path,
-    message: errMessage,
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
   };
 }
 
-export default app;
+export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+  const current = auth.currentUser;
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: current?.uid,
+      email: current?.email,
+      emailVerified: current?.emailVerified,
+      isAnonymous: current?.isAnonymous,
+      tenantId: current?.tenantId,
+      providerInfo: current?.providerData?.map(provider => ({
+        providerId: provider.providerId,
+        email: provider.email,
+      })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+// Test initial connection to Cloud Firestore
+export async function testConnection(): Promise<boolean> {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+    return true;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration: client is offline.');
+      return false;
+    }
+    // Permissions denial or non-existent document is normal for test path
+    return true;
+  }
+}
+
+// Automatically trigger on module load
+if (typeof window !== 'undefined') {
+  testConnection().catch(() => {});
+}

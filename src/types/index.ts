@@ -1,6 +1,6 @@
-export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | 'Bombay (hh)';
+export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
 
-export type UserRole = 'user' | 'donor' | 'admin' | 'patient' | 'doctor';
+export type UserRole = 'user' | 'donor' | 'admin';
 
 export interface UserProfile {
   uid: string;
@@ -17,11 +17,9 @@ export interface DonorProfile {
   id: string;
   userId: string;
   fullName: string;
-  displayName?: string;
-  preferredLanguage?: string;
   bloodGroup: BloodGroup;
   age?: number;
-  gender?: 'Male' | 'Female' | 'Other' | string;
+  gender?: 'Male' | 'Female' | 'Other';
   phone: string;
   maskedPhone?: string;
   email?: string;
@@ -39,15 +37,15 @@ export interface DonorProfile {
   distanceKm?: number;
 }
 
-export type UrgencyLevel = 'Critical' | 'Urgent' | 'Standard' | string;
+export type UrgencyLevel = 'Critical' | 'Urgent' | 'Standard';
 
-export type EmergencyStatus = 'active' | 'in_progress' | 'fulfilled' | 'cancelled' | 'Urgent' | 'In Progress' | 'Fulfilled' | string;
+export type EmergencyStatus = 'active' | 'in_progress' | 'fulfilled' | 'cancelled';
 
 export interface EmergencyRequest {
   id: string;
-  requesterId?: string;
-  requesterName?: string;
-  requesterPhone?: string;
+  requesterId: string;
+  requesterName: string;
+  requesterPhone: string;
   patientName: string;
   bloodGroup: BloodGroup;
   unitsRequired: number;
@@ -56,14 +54,8 @@ export interface EmergencyRequest {
   city: string;
   state?: string;
   urgencyLevel?: UrgencyLevel;
-  urgency?: UrgencyLevel;
-  attendantName?: string;
-  attendantPhone?: string;
-  medicalReason?: string;
   reason?: string;
   status: EmergencyStatus;
-  donorResponses?: number | any[];
-  createdBy?: string;
   fulfilledAt?: string;
   createdAt: string;
   updatedAt?: string;
@@ -148,10 +140,6 @@ export const BLOOD_COMPATIBILITY: Record<BloodGroup, BloodCompatibility> = {
     give: ['AB+'],
     receive: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], // Universal recipient
   },
-  'Bombay (hh)': {
-    give: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Bombay (hh)'],
-    receive: ['Bombay (hh)'],
-  },
 };
 
 export const ALL_BLOOD_GROUPS: BloodGroup[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -164,15 +152,13 @@ export type HospitalCategory =
   | 'Charitable'
   | 'Teaching / Medical College'
   | 'Multispecialty'
-  | 'Specialty'
-  | string;
+  | 'Specialty';
 
 export type HospitalOwnership =
   | 'Government / Public'
   | 'Autonomous Central Institute'
   | 'Private / Corporate'
-  | 'Charitable Trust / NGO'
-  | string;
+  | 'Charitable Trust / NGO';
 
 export type HospitalFacility =
   | '24x7 Emergency'
@@ -186,8 +172,7 @@ export type HospitalFacility =
   | 'Pharmacy'
   | 'Radiology / CT / MRI'
   | 'Cardiac Catheterization Lab'
-  | 'Organ Transplant'
-  | string;
+  | 'Organ Transplant';
 
 export type HospitalSpecialty =
   | 'Cardiology'
@@ -203,8 +188,7 @@ export type HospitalSpecialty =
   | 'Urology'
   | 'General Surgery'
   | 'Organ Transplant'
-  | 'Hematology'
-  | string;
+  | 'Hematology';
 
 export type VerificationStatus =
   | 'Verified'
@@ -242,9 +226,9 @@ export interface Hospital {
   icuBeds?: number;
   emergency24x7: boolean;
   schemesSupported: string[];
-  verificationStatus: VerificationStatus | string;
-  verifiedAt?: string;
-  dataSource?: string;
+  verificationStatus: VerificationStatus;
+  verifiedAt: string;
+  dataSource: string;
   openingHours?: string;
   distanceKm?: number;
 }
@@ -331,125 +315,6 @@ export interface HospitalAppointment {
   notes?: string;
   createdAt: string;
 }
-
-export type DoctorSpecialty =
-  | 'General Medicine'
-  | 'Pediatrics'
-  | 'Dermatology'
-  | 'Cardiology'
-  | 'Orthopedics'
-  | 'Gynecology'
-  | 'Ophthalmology'
-  | 'ENT'
-  | 'Dentistry'
-  | 'Hematology'
-  | 'Nephrology'
-  | 'Neurology'
-  | 'Oncology'
-  | 'Other'
-  | string;
-
-export interface Doctor {
-  id: string;
-  name: string;
-  specialty: DoctorSpecialty;
-  qualifications?: string;
-  registrationNumber?: string;
-  clinicOrHospital?: string;
-  hospitalAffiliation?: string;
-  rating?: number;
-  consultationTimings?: string;
-  languages?: string[];
-  address?: string;
-  city: string;
-  state: string;
-  pincode?: string;
-  latitude?: number;
-  longitude?: number;
-  phone?: string;
-  emergencyPhone?: string;
-  email?: string;
-  website?: string;
-  bookingUrl?: string;
-  isVerified?: boolean;
-  verificationSource?: string;
-  lastVerifiedAt?: string;
-  experienceYears?: number;
-  consultationFee?: number;
-  availableDays?: string[];
-  distanceKm?: number;
-  sourceType?: 'verified_directory' | 'places_discovery' | string;
-}
-
-export interface DoctorContactEnquiry {
-  id: string;
-  doctorId: string;
-  doctorName: string;
-  userId?: string;
-  senderName: string;
-  senderPhone: string;
-  senderEmail?: string;
-  message: string;
-  preferredDate?: string;
-  createdAt: string;
-  status: 'Pending' | 'Delivered';
-}
-
-export interface User {
-  uid: string;
-  email: string;
-  displayName?: string;
-  preferredLanguage?: string;
-  phoneNumber?: string;
-  role: 'donor' | 'patient' | 'admin' | 'doctor';
-  isVerified?: boolean;
-  photoURL?: string;
-}
-
-export interface Donor {
-  id: string;
-  userId?: string;
-  name: string;
-  displayName?: string;
-  preferredLanguage?: string;
-  bloodGroup: BloodGroup;
-  age: number;
-  gender: string;
-  weight?: number;
-  city: string;
-  district?: string;
-  state: string;
-  pincode?: string;
-  phone: string;
-  email?: string;
-  lastDonationDate?: string;
-  totalDonations?: number;
-  isAvailable: boolean;
-  isVerified?: boolean;
-  emergencyDonor?: boolean;
-  badge?: string;
-  registeredAt?: string;
-  distance?: number;
-}
-
-export type PageView =
-  | 'home'
-  | 'find-donors'
-  | 'register-donor'
-  | 'emergency'
-  | 'hospitals'
-  | 'find-doctors'
-  | 'how-it-works'
-  | 'about'
-  | 'ai'
-  | 'ai-assistant'
-  | 'dashboard'
-  | 'admin'
-  | 'notifications'
-  | 'login'
-  | 'register';
-
-
 
 
 

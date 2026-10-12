@@ -14,7 +14,6 @@ import {
   User,
   Sparkles,
   Building2,
-  Stethoscope,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -46,7 +45,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
   const navItems = [
     { id: 'home', label: t('nav_home', 'Home'), icon: Heart },
     { id: 'find-donors', label: t('nav_donors', 'Find Donors'), icon: Search },
-    { id: 'find-doctors', label: t('nav_doctors', 'Find Doctors'), icon: Stethoscope },
     { id: 'hospitals', label: t('nav_hospitals', 'Hospitals'), icon: Building2 },
     { id: 'emergency', label: t('nav_emergency', 'Emergency'), icon: AlertTriangle, badge: true },
     { id: 'ai-assistant', label: t('nav_ai', 'AI Navigator'), icon: NavAIIcon },
@@ -163,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                     className="flex items-center gap-2 p-1.5 pl-2.5 rounded-full border border-gray-200 hover:border-red-300 transition-colors bg-white"
                   >
                     <span className="text-xs font-semibold text-gray-700 max-w-[120px] truncate">
-                      {(profile as any)?.displayName || user.displayName || user.email?.split('@')[0]}
+                      {profile?.displayName || user.email?.split('@')[0]}
                     </span>
                     {user.photoURL ? (
                       <img
@@ -173,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                       />
                     ) : (
                       <div className="w-7 h-7 rounded-full bg-red-100 text-red-700 font-bold text-xs flex items-center justify-center">
-                        {((profile as any)?.displayName || user.displayName || user.email || 'U')[0].toUpperCase()}
+                        {(profile?.displayName || user.email || 'U')[0].toUpperCase()}
                       </div>
                     )}
                   </button>
@@ -182,7 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
                       <div className="px-4 py-2 border-b border-gray-100">
                         <p className="text-xs font-semibold text-gray-900 truncate">
-                          {(profile as any)?.displayName || user.displayName || 'User'}
+                          {profile?.displayName || 'User'}
                         </p>
                         <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
                         {isAdmin && (

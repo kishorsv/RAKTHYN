@@ -1,86 +1,110 @@
-# RaktSeva — Voluntary Blood Donation & Healthcare Network 🩸
+# RAKTHYN - Innovation That Connects Lives 🩸
 
-> **“Every Drop Counts. Every Life Matters.”**
-
-RaktSeva is a modern, responsive, healthcare-tech voluntary blood donation network connecting patients with voluntary donors, accredited hospitals, and certified medical practitioners in real time across India.
-
-Designed with a clean, trustworthy **White + Crimson Red** healthcare aesthetic inspired by modern medical UI/UX standards.
+A production-grade, modern healthcare-tech voluntary blood donation network connecting patients with altruistic donors in real time. Built with React 19, TypeScript, Tailwind CSS, Node.js, Express, Firebase Authentication, Cloud Firestore, and Google Maps Platform. Tagline: **"Innovation That Connects Lives."**
 
 ---
 
 ## 🌟 Key Features
 
-1. **Recreated Modern Homepage**:
-   - **Navigation Bar**: Responsive navbar with RaktSeva crimson droplet + ECG heartbeat logo, multi-language switcher (English, ಕನ್ನಡ, हिन्दी), resources dropdown, and instant login/signup.
-   - **Split Hero Section**: 
-     - Eyebrow: `TOGETHER WE SAVE LIVES` with subtle syringe/accent indicator.
-     - Headline: `Donate Blood, Give Hope` in slate charcoal and bold crimson red.
-     - Dual CTAs: `Find a Donor →` & `Find Nearby Hospitals →`.
-     - 4 Quick Feature Highlights: Verified Donors, 24/7 Emergency Support, Nearby Hospitals, and Find Doctors.
-     - Right Side Visual: Licensed clinical blood donation imagery, `Every Drop Counts ♡` handwritten script badge, central glowing 3D red droplet with ECG heartbeat wave, and floating interactive badges (`Save Lives`, `Build Communities`, `Better Healthcare`).
-   - **Quick-Access Service Bar**: 4 interactive cards (`Find Blood Donor`, `Find Hospital`, `Find Doctor`, `Emergency Request`).
-   - **Impact Section**: `Small Act, Big Impact ♡`, `A Healthier Tomorrow Starts With You`, and 4 verified metrics cards (5,000+ Donors, 150+ Hospitals, 500+ Doctors, 10,000+ Lives Impacted).
-   - **Interactive Blood Compatibility Matrix**: Interactive antigen transfusion checker for all 9 blood groups including the rare Bombay phenotype (`hh`).
-
-2. **Complete Sub-Page Suite**:
-   - **Find Donors (`find-donors`)**: Filter by blood group, state, district/city, availability; verified donor cards with direct phone and WhatsApp contact.
-   - **Register as Donor (`register-donor`)**: Registration form with age (18-65), weight (≥45kg), medical fitness declaration, emergency standby toggle, and Firestore persistence.
-   - **Find Hospitals (`hospitals`)**: Directory of certified apex and government medical colleges (AIIMS, NIMS, NIMHANS, CMC, SMS, KGMU, KEM) with bed counts, ICU capacity, 24/7 emergency care, and Google Maps directions.
-   - **Find Doctors (`find-doctors`)**: Verified doctor directory with medical specialties, qualifications, council registrations, and direct consultation booking.
-   - **Emergency Blood Request Feed (`emergency`)**: Real-time lifesaving emergency requests with urgency levels (`Immediate`, `Within 2 Hours`), patient details, and 1-click WhatsApp broadcast sharing.
-   - **RaktSeva AI Health Navigator (`ai-assistant`)**: Intelligent medical assistant featuring multi-lingual AI chat, donor eligibility screening quiz, and compatibility calculator.
-   - **User Dashboard (`dashboard`)**: Digital donor pass with blood group badge, honor tier (`Gold`, `Legend`), voluntary availability toggle, and posted requests.
-   - **Admin Console (`admin`)**: Moderation for emergency requests, verification queue for donors, and accredited doctor monitoring.
-   - **Notifications Center (`notifications`)**: Real-time alerts for local blood matches and emergency broadcasts.
-   - **About & Educational Resources (`about` / `resources`)**: 4-step donation walkthrough, myth busters, and rare blood group registry information.
+1. **Complete Blood Group Coverage**: Full support for all 8 ABO & Rh blood groups (`A+`, `A-`, `B-`, `B+`, `AB+`, `AB-`, `O+`, `O-`).
+2. **Interactive Compatibility Matrix**: Visual tool showing who can give red blood cells to whom and who can receive them, highlighting Universal Donors (`O-`) and Universal Recipients (`AB+`).
+3. **Location & Distance Search**:
+   - Geolocation-based distance calculation using browser GPS coordinates and the Haversine formula.
+   - Proximity radius filters (10 km, 25 km, 50 km, 100 km).
+   - Graceful Google Maps API fallback: When `VITE_GOOGLE_MAPS_API_KEY` is not provided, the system seamlessly operates via Indian city & district matching with zero downtime.
+4. **Strict PII & Phone Privacy Protection**:
+   - Donor phone numbers are masked (`+91 98****3210`) in all search results to protect voluntary donors from commercial marketing scrapers.
+   - Consent-Based Communication: Patients submit a medical reason; once the donor clicks **Accept** in their dashboard, the direct contact number is securely revealed.
+5. **Emergency Blood Broadcasts**:
+   - Real-time emergency feed of hospital transfusions needed.
+   - Instant WhatsApp/SMS sharing with formatted emergency alert copy.
+   - Status tracking from `active` → `in_progress` → `fulfilled`.
+6. **Real Database Telemetry**:
+   - Real platform metrics computed live from Cloud Firestore (`/api/stats`). No mock numbers or invented statistics.
+7. **Role-Based Access Control (RBAC) & Admin Portal**:
+   - Authorized admin portal (bootstrapped with `kishukishorsv123@gmail.com`).
+   - Donor verification workflow: Admins review and verify legitimate voluntary donors.
+   - Immutable security audit logs (`/api/admin/audit-logs`) tracking registrations, verifications, and contact requests.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## 🏗️ Architecture
 
-- **Frontend**: React 18 + TypeScript + Vite
-- **Styling**: Tailwind CSS with custom crimson color tokens, soft shadows, and responsive layouts
-- **Icons**: Lucide React
-- **Database & Auth**: Firebase Authentication & Cloud Firestore (with resilient local storage fallback for offline support)
-- **Maps**: Google Maps Platform Integration
-- **Internationalization**: Full multilingual context (English, Kannada, Hindi)
+```
+rakthyn-platform/
+├── src/
+│   ├── components/       # UI Components (Navbar, Footer, RakthynLogo, BloodGroupBadge, Modals)
+│   ├── contexts/         # AuthContext (Firebase Auth & Session State)
+│   ├── lib/              # Firebase Client SDK & Firestore Error Handlers
+│   ├── pages/            # Responsive Pages (Home, Find Donors, Register, Emergency, Dashboard, Admin)
+│   └── types/            # TypeScript Schemas & Compatibility Matrix
+├── server.ts             # Express Backend API & Vite Dev/Production Server
+├── firestore.rules       # Hardened Zero-Trust ABAC Firestore Security Rules
+├── firestore.indexes.json# Optimized Firestore Compound Query Indexes
+├── firebase-blueprint.json # Intermediate Representation (IR) Schema
+├── security_spec.md      # Payload-first Security Specification & Dirty Dozen Attack Tests
+└── package.json          # Dependencies & Build Scripts
+```
 
 ---
 
-## 🚀 Getting Started
+## 🔒 Firestore Security Rules (ABAC)
 
-### 1. Install Dependencies
+The security rules enforce:
+- **Default Deny**: `match /{document=**} { allow read, write: if false; }`.
+- **User Privacy**: Users can only edit their own user profile and cannot self-escalate to `admin`.
+- **Donor Protection**: Only the authenticated user can register or update their own donor record. Normal users cannot tamper with `isVerified`.
+- **Contact Consent**: Only the target donor can change a contact request status to `accepted` or `declined`.
+- **Audit Immutability**: `audit_logs` are strictly append-only; update and delete are permanently blocked.
+
+---
+
+## 🚀 Deployment Instructions
+
+### 1. Frontend Deployment on Vercel
+1. Fork or push the repository to GitHub.
+2. Log in to [Vercel](https://vercel.com/) and click **New Project** → Import repository.
+3. Configure settings:
+   - **Framework Preset**: Vite
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+4. Add Environment Variables:
+   - `VITE_GOOGLE_MAPS_API_KEY`: *(Optional)* Your Google Maps JavaScript API key.
+5. Deploy.
+
+### 2. Backend Deployment on Render (Full-Stack Web Service)
+1. In [Render Dashboard](https://dashboard.render.com/), click **New** → **Web Service**.
+2. Connect your Git repository.
+3. Configure settings:
+   - **Runtime**: Node
+   - **Build Command**: `npm install && npm run build`
+   - **Start Command**: `node server.ts` or `npm start`
+4. Add Environment Variables:
+   - `NODE_ENV`: `production`
+   - `PORT`: `3000` (or leave default Render port)
+   - `ADMIN_INITIAL_EMAIL`: `kishukishorsv123@gmail.com`
+5. Deploy Web Service.
+
+---
+
+## 📡 API Reference
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/health` | `GET` | Health check, uptime, Firestore database ID, server mode |
+| `/api/maps-status` | `GET` | Returns status of Google Maps Platform credentials |
+| `/api/stats` | `GET` | Live aggregate database counts (total donors, active donors, emergencies) |
+| `/api/donors/search` | `POST` | Searches donors by blood group, city, GPS distance radius, with masked phone |
+| `/api/contact-requests` | `POST` | Submits consent-gated contact request, notifies donor, logs audit |
+| `/api/admin/audit-logs` | `GET` | Retrieves chronological platform audit records (Admin only) |
+| `/api/admin/verify-donor`| `POST` | Admin approval toggle to verify donor credentials |
+
+---
+
+## 🧪 Testing & Verification
+
+Run TypeScript verification and lint checks:
 ```bash
-npm install
-```
-
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env` (already configured with project credentials):
-```env
-VITE_FIREBASE_API_KEY=AIzaSyAucDv5yjj9txTgD5Xhlts8O98w5fRt0og
-VITE_FIREBASE_AUTH_DOMAIN=savvy-yucca-r4dh4.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=savvy-yucca-r4dh4
-VITE_FIREBASE_FIRESTORE_DATABASE_ID=ai-studio-raktkhojblooddon-d9d22985-d3d1-4e9c-af06-1c3963837675
-VITE_FIREBASE_STORAGE_BUCKET=savvy-yucca-r4dh4.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=181315851322
-VITE_FIREBASE_APP_ID=1:181315851322:web:01c5bfe08665278fa21103
-VITE_GOOGLE_MAPS_API_KEY=AIzaSyC9Pu-8WM_AxnocNaDyagpBoz0A2dMcKi0
-```
-
-### 3. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-### 4. Build for Production
-```bash
+npm run lint
 npm run build
 ```
-Creates an optimized production build in `dist/`.
-
----
-
-## 🔒 Security & Medical Ethics Note
-- **Zero Middlemen Policy**: In compliance with the Indian National Blood Policy and the Drugs and Cosmetics Act, RaktSeva operates strictly on a voluntary, non-remunerated basis.
-- **Client-side API Keys**: Browser-safe keys are configured in environment variables and restricted to client operations.

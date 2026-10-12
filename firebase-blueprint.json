@@ -164,51 +164,6 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
       },
       "required": ["id", "hospitalId", "hospitalName", "userId", "patientName", "patientPhone", "appointmentType", "appointmentDate", "timeSlot", "status", "createdAt"]
-    },
-    "Doctor": {
-      "title": "Doctor",
-      "description": "Verified medical practitioner profile",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "description": "Unique doctor ID" },
-        "name": { "type": "string", "description": "Doctor's full name" },
-        "specialty": { "type": "string", "description": "Medical specialty" },
-        "qualifications": { "type": "string", "description": "Degrees and board certifications" },
-        "registrationNumber": { "type": "string", "description": "State Medical Council registration number" },
-        "clinicOrHospital": { "type": "string", "description": "Associated clinic or hospital" },
-        "address": { "type": "string", "description": "Practice address" },
-        "city": { "type": "string", "description": "City" },
-        "state": { "type": "string", "description": "State" },
-        "pincode": { "type": "string", "description": "Postal PIN code" },
-        "latitude": { "type": "number", "description": "Latitude coordinate" },
-        "longitude": { "type": "number", "description": "Longitude coordinate" },
-        "phone": { "type": "string", "description": "Practice phone number" },
-        "website": { "type": "string", "description": "Official website" },
-        "isVerified": { "type": "boolean", "description": "Verification status" },
-        "verificationSource": { "type": "string", "description": "Source of verification" },
-        "lastVerifiedAt": { "type": "string", "format": "date-time", "description": "Verification timestamp" },
-        "sourceType": { "type": "string", "description": "Record origin (verified_directory or places_discovery)" }
-      },
-      "required": ["id", "name", "specialty", "clinicOrHospital", "address", "city", "state", "latitude", "longitude", "isVerified", "verificationSource", "lastVerifiedAt", "sourceType"]
-    },
-    "DoctorContactEnquiry": {
-      "title": "DoctorContactEnquiry",
-      "description": "Patient contact or inquiry message for a doctor",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "description": "Unique enquiry ID" },
-        "doctorId": { "type": "string", "description": "Recipient doctor ID" },
-        "doctorName": { "type": "string", "description": "Recipient doctor name" },
-        "userId": { "type": "string", "description": "Sender user ID" },
-        "senderName": { "type": "string", "description": "Sender name" },
-        "senderPhone": { "type": "string", "description": "Sender phone number" },
-        "senderEmail": { "type": "string", "description": "Sender email" },
-        "message": { "type": "string", "description": "Enquiry message body" },
-        "preferredDate": { "type": "string", "description": "Requested consultation date" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" },
-        "status": { "type": "string", "description": "Delivery status" }
-      },
-      "required": ["id", "doctorId", "doctorName", "senderName", "senderPhone", "message", "createdAt", "status"]
     }
   },
   "firestore": {
@@ -247,14 +202,6 @@
     "/hospital_appointments/{appointmentId}": {
       "schema": "HospitalAppointment",
       "description": "Scheduled hospital appointments"
-    },
-    "/doctors/{doctorId}": {
-      "schema": "Doctor",
-      "description": "Authorized verified medical practitioner directory"
-    },
-    "/doctor_enquiries/{enquiryId}": {
-      "schema": "DoctorContactEnquiry",
-      "description": "Patient enquiries for doctor practices"
     }
   }
 }

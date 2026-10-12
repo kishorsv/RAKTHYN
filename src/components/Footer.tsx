@@ -74,16 +74,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('find-doctors')} className="hover:text-white transition-colors">
-                  {t('nav_doctors', 'Find Doctors')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('hospitals')} className="hover:text-white transition-colors">
-                  {t('nav_hospitals', 'Hospitals')}
-                </button>
-              </li>
-              <li>
                 <button onClick={() => onNavigate('emergency')} className="hover:text-white transition-colors">
                   {t('nav_emergency', 'Emergency')}
                 </button>
