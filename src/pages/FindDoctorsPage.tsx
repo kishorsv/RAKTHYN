@@ -274,7 +274,7 @@ export const FindDoctorsPage: React.FC<FindDoctorsPageProps> = ({ onNavigate }) 
           const q = searchQuery.toLowerCase();
           const matchName = doc.name.toLowerCase().includes(q);
           const matchSpec = doc.specialty.toLowerCase().includes(q);
-          const matchClinic = doc.clinicOrHospital.toLowerCase().includes(q);
+          const matchClinic = (doc.clinicOrHospital || '').toLowerCase().includes(q);
           const matchCity = doc.city.toLowerCase().includes(q);
           if (!matchName && !matchSpec && !matchClinic && !matchCity) return false;
         }
@@ -324,11 +324,11 @@ export const FindDoctorsPage: React.FC<FindDoctorsPageProps> = ({ onNavigate }) 
       centerLat = userCoords.lat;
       centerLng = userCoords.lng;
       zoom = 12;
-    } else if (selectedDoctor && selectedDoctor.latitude) {
+    } else if (selectedDoctor && selectedDoctor.latitude !== undefined && selectedDoctor.longitude !== undefined) {
       centerLat = selectedDoctor.latitude;
       centerLng = selectedDoctor.longitude;
       zoom = 14;
-    } else if (filteredDoctors.length > 0 && filteredDoctors[0].latitude) {
+    } else if (filteredDoctors.length > 0 && filteredDoctors[0].latitude !== undefined && filteredDoctors[0].longitude !== undefined) {
       centerLat = filteredDoctors[0].latitude;
       centerLng = filteredDoctors[0].longitude;
       zoom = 10;

@@ -171,7 +171,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         isAvailable: newAvail,
         updatedAt: new Date().toISOString(),
       });
-      await refreshDonorProfile();
+      await refreshDonorProfile?.();
     } catch (err) {
       console.error('Failed to toggle availability:', err);
     }
@@ -276,7 +276,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               onClick={async () => {
                 setVerifLoading(true);
                 try {
-                  await sendVerificationEmail();
+                  await sendVerificationEmail?.();
                   setVerifSent(true);
                 } catch (e: any) {
                   alert(e.message || 'Could not send verification email.');

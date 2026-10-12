@@ -3,7 +3,6 @@ import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { FrontLandingPage } from './components/FrontLandingPage';
 import { HomePage } from './pages/HomePage';
 import { FindDonorsPage } from './pages/FindDonorsPage';
 import { RegisterDonorPage } from './pages/RegisterDonorPage';
@@ -19,7 +18,7 @@ import { EmergencyRequestModal } from './components/EmergencyRequestModal';
 import { FloatingAiWidget } from './components/FloatingAiWidget';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<string>('landing');
+  const [currentPage, setCurrentPage] = useState<string>('home');
   const [searchParams, setSearchParams] = useState<any>({});
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
 
@@ -35,8 +34,6 @@ export default function App() {
 
   const renderCurrentPage = () => {
     switch (currentPage) {
-      case 'landing':
-        return <FrontLandingPage onEnter={() => handleNavigate('home')} />;
       case 'home':
         return (
           <HomePage
@@ -84,16 +81,6 @@ export default function App() {
         );
     }
   };
-
-  if (currentPage === 'landing') {
-    return (
-      <AuthProvider>
-        <LanguageProvider>
-          <FrontLandingPage onEnter={() => handleNavigate('home')} />
-        </LanguageProvider>
-      </AuthProvider>
-    );
-  }
 
   return (
     <AuthProvider>

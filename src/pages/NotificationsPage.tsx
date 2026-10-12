@@ -40,7 +40,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
     <NotificationsCenter
       notifications={notifications}
       onMarkAllRead={handleMarkAllRead}
-      onNavigate={(page: PageView) => onNavigate(page)}
+      onNavigate={(page: any) => onNavigate(page)}
     />
   );
 };
