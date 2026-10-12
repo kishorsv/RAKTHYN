@@ -209,9 +209,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style={{ padding: 'var(--spacing-24)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-32)' }}>
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 rounded-3xl text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between" style={{ padding: 'var(--spacing-24)', gap: 'var(--spacing-24)' }}>
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
             <LayoutDashboard className="w-3.5 h-3.5" />
@@ -227,7 +227,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         {/* Donor Quick Status Switch */}
         {donorProfile ? (
-          <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 flex items-center gap-4">
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 flex items-center" style={{ padding: 'var(--spacing-16)', gap: 'var(--spacing-16)' }}>
             <div className="space-y-0.5">
               <span className="text-[11px] uppercase font-bold text-rose-200">Donation Status</span>
               <p className="font-bold text-sm text-white">
@@ -236,11 +236,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
             <button
               onClick={handleToggleAvailability}
-              className={`p-2.5 rounded-xl transition-all font-bold text-xs flex items-center gap-1.5 shadow-sm ${
+              className={`rounded-xl transition-all font-bold text-xs flex items-center gap-1.5 shadow-sm ${
                 donorProfile.isAvailable
                   ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
                   : 'bg-gray-700 hover:bg-gray-600 text-white'
               }`}
+              style={{ padding: 'var(--spacing-8)' }}
             >
               <Power className="w-4 h-4" />
               <span>{donorProfile.isAvailable ? 'Active' : 'Turn On'}</span>
@@ -249,7 +250,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         ) : (
           <button
             onClick={() => onNavigate('register-donor')}
-            className="bg-white hover:bg-rose-50 text-red-700 font-bold px-5 py-3 rounded-2xl shadow-md text-xs flex items-center gap-2"
+            className="bg-white hover:bg-rose-50 text-red-700 font-bold rounded-2xl shadow-md text-xs flex items-center gap-2"
+            style={{ padding: 'var(--spacing-16)' }}
           >
             <Heart className="w-4 h-4 text-red-600" />
             <span>List as Voluntary Donor</span>
