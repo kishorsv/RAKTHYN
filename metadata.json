@@ -1,5 +1,5 @@
 {
-  "name": "RaktKhoj - Blood Donor Network",
+  "name": "Raktseva - Blood Donor Network",
   "description": "Production-oriented blood donor network connecting voluntary donors with patients in emergency need across India.",
   "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

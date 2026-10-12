@@ -80,10 +80,10 @@ export const RakthynLogo: React.FC<RakthynLogoProps> = ({
               inverted ? 'text-white' : 'text-zinc-950'
             }`}
           >
-            RAKTH
+            RAKT
           </span>
           <span className={`font-black tracking-tight ${textSizes[size]} text-red-600`}>
-            YN
+            SEVA
           </span>
         </div>
         {showTagline && (

@@ -52,7 +52,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 // Core UI translation dictionaries
 const TRANSLATIONS: Record<string, Record<string, string>> = {
   en: {
-    app_title: 'RAKTHYN',
+    app_title: 'Raktseva',
     tagline: 'India-Wide Smart Healthcare & Blood Donation Ecosystem',
     nav_home: 'Home',
     nav_hospitals: 'Hospitals',
@@ -106,7 +106,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     retry_search: 'Retry Search',
   },
   kn: {
-    app_title: 'ರಕ್ತೈನ್ (RAKTHYN)',
+    app_title: 'ರಕ್ತಸೇವ (Raktseva)',
     tagline: 'ಭಾರತಾದ್ಯಂತ ಸ್ಮಾರ್ಟ್ ಆರೋಗ್ಯ ಮತ್ತು ರಕ್ತದಾನ ವ್ಯವಸ್ಥೆ',
     nav_home: 'ಮುಖಪುಟ',
     nav_hospitals: 'ಆಸ್ಪತ್ರೆಗಳು',
