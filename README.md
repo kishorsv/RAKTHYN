@@ -2,6 +2,10 @@
 
 A production-grade, modern healthcare-tech voluntary blood donation network connecting patients with altruistic donors in real time. Built with React 19, TypeScript, Tailwind CSS, Node.js, Express, Firebase Authentication, Cloud Firestore, and Google Maps Platform. Tagline: **"Innovation That Connects Lives."**
 
+🌐 **Live Demo:** [https://rakthyn-00.vercel.app/](https://rakthyn-00.vercel.app/)
+
+Explore the live application and experience the project firsthand.
+
 ---
 
 ## 🌟 Key Features
